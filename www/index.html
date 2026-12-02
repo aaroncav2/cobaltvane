@@ -97,7 +97,7 @@
     .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: max(12px, env(safe-area-inset-top, 12px)) 16px 12px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -450,6 +450,11 @@
       margin: 8px 0 10px;
       max-height: 220px;
     }
+
+    /* When native AdMob banner sits at very bottom (margin: 0), lift bottom nav cleanly above it */
+    body.has-bottom-banner { padding-bottom: 152px; }
+    body.has-bottom-banner .bottom-nav { bottom: 62px; }
+    body.has-bottom-banner .toast-container { bottom: 140px; }
 
     .hidden-input { display: none; }
 
@@ -1845,10 +1850,44 @@
           '<h2>CaseBook Findings</h2><table><thead><tr><th>Severity</th><th>Module</th><th>Finding &amp; Remediation</th><th>Asset / File</th><th>Evidence</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
           '<h2>Home IoT Device Inventory (NetSonar)</h2><table><thead><tr><th>IP</th><th>Device</th><th>Open Ports</th><th>Risk Score</th></tr></thead><tbody>' + hostRows + '</tbody></table>' +
           '<h2>ATT&amp;CK Coverage Matrix (ShieldGrid)</h2><table><thead><tr><th>Tactic</th><th>Technique ID</th><th>Technique</th><th>Defense Status</th></tr></thead><tbody>' + attackRows.join('') + '</tbody></table>';
-        window.print();
+        if (window.AndroidPrint && typeof window.AndroidPrint.printPage === 'function') {
+          window.AndroidPrint.printPage('CobaltVane_BlueTeam_Report');
+        } else {
+          window.print();
+        }
       }
 
-      function downloadFile(name, content, mime) {
+      function bytesToBase64(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      async function downloadFile(name, content, mime) {
+        const cap = window.Capacitor && window.Capacitor.Plugins;
+        if (cap && cap.Filesystem) {
+          try {
+            const isBin = content instanceof Uint8Array;
+            const opts = {
+              path: 'CobaltVane/' + name,
+              data: isBin ? bytesToBase64(content) : String(content),
+              directory: 'DOCUMENTS',
+              recursive: true
+            };
+            if (!isBin) opts.encoding = 'utf8';
+            const res = await cap.Filesystem.writeFile(opts);
+            toast('Saved to Documents/CobaltVane/' + name, 'success');
+            if (cap.Share && res && res.uri) {
+              try {
+                await cap.Share.share({ title: name, url: res.uri, dialogTitle: 'Save or Share ' + name });
+              } catch (se) {}
+            }
+            return;
+          } catch (err) {
+            toast('Save failed: ' + (err && err.message ? err.message : 'storage error'), 'error');
+            return;
+          }
+        }
         const b = new Blob([content], { type: mime }), u = URL.createObjectURL(b), a = document.createElement('a');
         a.href = u; a.download = name; document.body.appendChild(a); a.click();
         setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(u); }, 200);
@@ -2704,7 +2743,7 @@
   </script>
 
   <script>
-    /* CobaltVane AdMob Bridge (Banner + Non-Intrusive Frequency-Capped Interstitials) */
+    /* CobaltVane AdMob Bridge (Very-Bottom Banner + Non-Intrusive Frequency-Capped Interstitials) */
     (function () {
       'use strict';
       const ADMOB_CONFIG = {
@@ -2743,10 +2782,10 @@
             adId: ADMOB_CONFIG.bannerId,
             adSize: 'ADAPTIVE_BANNER',
             position: 'BOTTOM_CENTER',
-            margin: 74,
+            margin: 0,
             isTesting: ADMOB_CONFIG.isTesting
           });
-          document.body.style.paddingBottom = '150px';
+          document.body.classList.add('has-bottom-banner');
           prepareNextInterstitial(AdMob);
         } catch (e) {}
       }
