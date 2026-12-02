@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.aaroncav2.cobaltvane",
+  "appName": "CobaltVane",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#09111f"
+  }
+}

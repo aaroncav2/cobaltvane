@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f8fafc">
+  <title>CobaltVane — Mobile Blue Team Suite</title>
+  <style>
+    /* Colorblind-Safe Okabe-Ito Palette — Light Theme (Default) */
+    :root, [data-theme="light"] {
+      --bg-body: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eaf0f8;
+      --bg-input: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      /* Okabe-Ito colorblind-safe semantic tokens (WCAG AA contrast) */
+      --accent: #0072b2;
+      --accent-hover: #005a8d;
+      --accent-soft: rgba(0, 114, 178, 0.12);
+      --accent-text: #ffffff;
+      --safe: #007958;
+      --safe-soft: rgba(0, 121, 88, 0.12);
+      --crit: #c44600;
+      --crit-soft: rgba(196, 70, 0, 0.13);
+      --high: #a65c00;
+      --high-soft: rgba(166, 92, 0, 0.14);
+      --med: #7a6000;
+      --med-soft: rgba(230, 159, 0, 0.18);
+      --iot: #8e3b72;
+      --iot-soft: rgba(142, 59, 114, 0.13);
+      --slate-soft: rgba(71, 85, 105, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    }
+
+    /* Colorblind-Safe Okabe-Ito Palette — Dark Theme */
+    [data-theme="dark"] {
+      --bg-body: #09111f;
+      --bg-surface: #101b2e;
+      --bg-elevated: #192842;
+      --bg-input: #0b1424;
+      --border: #243654;
+      --border-strong: #39527a;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #56b4e9;
+      --accent-hover: #7cc6f0;
+      --accent-soft: rgba(86, 180, 233, 0.16);
+      --accent-text: #09111f;
+      --safe: #2dd4a8;
+      --safe-soft: rgba(45, 212, 168, 0.16);
+      --crit: #ff7a52;
+      --crit-soft: rgba(255, 122, 82, 0.18);
+      --high: #f2b134;
+      --high-soft: rgba(242, 177, 52, 0.18);
+      --med: #f0e442;
+      --med-soft: rgba(240, 228, 66, 0.16);
+      --iot: #e096c3;
+      --iot-soft: rgba(224, 150, 195, 0.18);
+      --slate-soft: rgba(148, 163, 184, 0.18);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 86px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0072b2, #009e73);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 { font-size: 1.06rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--safe); display: inline-block; }
+
+    /* Bottom Mobile Navigation Dock */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      padding: 6px 8px env(safe-area-inset-bottom, 6px);
+      overflow-x: auto;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .bottom-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: max-content;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 74px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
+
+    .nav-badge {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 0.66rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active .nav-badge { background: var(--accent); color: var(--accent-text); }
+
+    /* Container */
+    .container { max-width: 1120px; margin: 0 auto; padding: 14px; }
+
+    .action-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .demo-note { font-size: 0.76rem; color: var(--text-secondary); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2, .grid-main-side { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-4 .card, .grid-main-side .card { margin-bottom: 0; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { font-size: 0.96rem; font-weight: 700; }
+    .card-subtitle { font-size: 0.79rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .kpi-label { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; margin: 4px 0 2px; }
+    .kpi-meta { font-size: 0.76rem; color: var(--text-muted); }
+
+    .module-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .module-card h3 { font-size: 0.93rem; font-weight: 700; }
+    .module-card p { font-size: 0.79rem; color: var(--text-secondary); margin-top: 4px; }
+
+    /* Touch-friendly Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { filter: brightness(0.95); }
+    .btn-lg { min-height: 48px; font-size: 0.92rem; padding: 12px 18px; width: 100%; }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); filter: none; }
+    .btn-success { background: var(--safe); color: #ffffff; border-color: var(--safe); }
+    [data-theme="dark"] .btn-success { color: #052e23; }
+    .btn-danger { background: var(--crit-soft); color: var(--crit); border-color: var(--crit); }
+    .btn-sm { min-height: 34px; padding: 6px 11px; font-size: 0.77rem; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Colorblind-Safe Badges with Distinct Shapes */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge-safe { background: var(--safe-soft); color: var(--safe); border-color: var(--safe); }
+    .badge-med { background: var(--med-soft); color: var(--med); border-color: var(--med); }
+    .badge-high { background: var(--high-soft); color: var(--high); border-color: var(--high); }
+    .badge-crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .badge-iot { background: var(--iot-soft); color: var(--iot); border-color: var(--iot); }
+    .badge-slate { background: var(--slate-soft); color: var(--text-secondary); border-color: var(--border-strong); }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-elevated); }
+    tr.selected-row { background: var(--accent-soft) !important; }
+    .mono { font-family: var(--font-mono); font-size: 0.77rem; word-break: break-word; }
+
+    /* Inputs */
+    .input-sm {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      min-height: 40px;
+      min-width: 140px;
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 110px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .checkbox-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer; }
+    .checkbox-label input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .controls-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .slider-wrap { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; color: var(--text-secondary); }
+    .slider-wrap input[type="range"] { accent-color: var(--accent); width: 90px; }
+
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.81rem;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    details.guide-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.81rem;
+    }
+
+    details.guide-box summary { cursor: pointer; font-weight: 700; color: var(--accent); user-select: none; }
+    details.guide-box .guide-body { margin-top: 10px; color: var(--text-secondary); display: grid; gap: 8px; }
+
+    code {
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: var(--text-primary);
+    }
+
+    .inspector-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+    }
+
+    .port-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      margin: 2px 4px 2px 0;
+    }
+    .port-pill.risky { border-color: var(--crit); background: var(--crit-soft); color: var(--crit); font-weight: 700; }
+    .port-pill.iot { border-color: var(--iot); background: var(--iot-soft); color: var(--iot); font-weight: 700; }
+
+    .score-bar-bg { width: 100%; height: 8px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .score-bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    .topo-wrap { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; overflow-x: auto; }
+
+    .check-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .check-item:last-child { border-bottom: none; }
+    .check-item-title { font-size: 0.84rem; font-weight: 600; }
+    .check-item-desc { font-size: 0.77rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+    .empty-state { text-align: center; padding: 26px 14px; color: var(--text-secondary); font-size: 0.83rem; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius); max-width: 440px; width: 100%; padding: 18px; box-shadow: var(--shadow); }
+    .modal h3 { font-size: 1rem; margin-bottom: 10px; }
+    .modal p { font-size: 0.83rem; color: var(--text-secondary); margin-bottom: 14px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.76rem; color: var(--text-secondary); margin-bottom: 4px; font-weight: 600; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; }
+
+    .toast-container { position: fixed; bottom: 78px; right: 14px; left: 14px; z-index: 120; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+    .toast {
+      background: var(--bg-surface); border: 1px solid var(--border-strong); border-left: 5px solid var(--accent);
+      color: var(--text-primary); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.81rem; box-shadow: var(--shadow); max-width: 360px; pointer-events: auto;
+    }
+    .toast.success { border-left-color: var(--safe); }
+    .toast.warn { border-left-color: var(--high); }
+    .toast.error { border-left-color: var(--crit); }
+
+    pre.code-sample {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text-primary);
+      margin: 8px 0 10px;
+      max-height: 220px;
+    }
+
+    .hidden-input { display: none; }
+
+    /* Print to PDF Report Styling */
+    #print-report-sheet { display: none; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
+      .topbar, .bottom-nav, .action-strip, .view-panel, .modal-backdrop, .toast-container { display: none !important; }
+      #print-report-sheet { display: block !important; font-family: Arial, sans-serif; color: #0f172a; }
+      #print-report-sheet h1 { font-size: 20pt; margin-bottom: 4pt; }
+      #print-report-sheet .pr-meta { font-size: 10pt; color: #475569; margin-bottom: 14pt; }
+      #print-report-sheet h2 { font-size: 13pt; margin: 14pt 0 6pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 3pt; }
+      #print-report-sheet table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 12pt; }
+      #print-report-sheet th, #print-report-sheet td { border: 1px solid #cbd5e1; padding: 5pt 6pt; text-align: left; vertical-align: top; color: #0f172a; }
+      #print-report-sheet th { background: #f1f5f9 !important; }
+    }
+
+    @media (max-width: 820px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2, .grid-main-side { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile App Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 19 21 12 17 5 21 12 2"/>
+          </svg>
+        </div>
+        <div>
+          <h1>CobaltVane</h1>
+          <div class="brand-sub"><span class="offline-dot"></span> Offline Mobile Blue Team Suite</div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-sm" id="btn-open-help">Help &amp; File Formats</button>
+        <button class="btn btn-sm" id="btn-run-example" title="Example only — loads synthetic demo data">Example Drill (Demo)</button>
+        <button class="btn btn-sm" id="btn-theme-toggle" aria-label="Switch Light or Dark Theme">Dark Theme</button>
+        <button class="btn btn-sm btn-primary" id="btn-export-pdf">Export Report</button>
+        <button class="btn btn-sm btn-danger" id="btn-open-reset">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. COMMAND BRIDGE -->
+    <section id="view-bridge" class="view-panel active">
+      <div class="grid-4">
+        <div class="card">
+          <div class="kpi-label">CaseBook Alerts</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+          <div class="kpi-meta" id="kpi-open-meta">0 open · 0 mitigated</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Critical / High</div>
+          <div class="kpi-value" id="kpi-high" style="color: var(--crit);">0</div>
+          <div class="kpi-meta">Priority fixes</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Home IoT Devices</div>
+          <div class="kpi-value" id="kpi-assets" style="color: var(--accent);">0</div>
+          <div class="kpi-meta" id="kpi-iot-meta">0 smart IoT · 0 risky</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Hardening Score</div>
+          <div class="kpi-value" id="kpi-posture" style="color: var(--safe);">0%</div>
+          <div class="kpi-meta" id="kpi-posture-meta">0 / 12 verified</div>
+        </div>
+      </div>
+
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">On-Device Blue Team Modules</div>
+              <div class="card-subtitle">Zero external dependencies · 100% local execution</div>
+            </div>
+          </div>
+          <div class="grid-3" style="margin-bottom: 0;">
+            <div class="module-card">
+              <div>
+                <h3>VaultWatch</h3>
+                <p>One-tap phone storage scan for exposed API keys, tokens, and hardcoded credentials.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="vaultwatch">Open VaultWatch</button>
+            </div>
+            <div class="module-card">
+              <div>
+                <h3>PacketPulse</h3>
+                <p>Dissects PCAPdroid .pcap captures, traffic CSVs, and web scan reports for cleartext leaks.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="packetpulse">Open PacketPulse</button>
+            </div>
+            <div class="module-card">
+              <div>
+                <h3>NetSonar</h3>
+                <p>Maps Home IoT devices from Nmap XML or PCAPdroid .pcap captures with anomaly ranking.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="netsonar">Open NetSonar</button>
+            </div>
+            <div class="module-card">
+              <div>
+                <h3>CodeShield</h3>
+                <p>Audits local Python, JS/TS, PHP, Java, and C/C++ files for injection &amp; buffer risks.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="codeshield">Open CodeShield</button>
+            </div>
+            <div class="module-card">
+              <div>
+                <h3>GhostTrace</h3>
+                <p>Audits PDF, Office, and image EXIF/GPS metadata plus LSB steganography detection.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="ghosttrace">Open GhostTrace</button>
+            </div>
+            <div class="module-card">
+              <div>
+                <h3>ThreatLens</h3>
+                <p>Extracts &amp; defangs IOCs, scans ML model files for unsafe serialization, checks lookalike domains, and hashes files.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="threatlens">Open ThreatLens</button>
+            </div>
+            <div class="module-card">
+              <div>
+                <h3>ShieldGrid</h3>
+                <p>Home &amp; network hardening checklist, STIG/XCCDF import, and ATT&amp;CK coverage matrix.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" data-jump="posture">Open ShieldGrid</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Severity Breakdown</div>
+              <div class="card-subtitle">Shape-coded &amp; colorblind-safe telemetry</div>
+            </div>
+          </div>
+          <div id="severity-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. VAULTWATCH -->
+    <section id="view-vaultwatch" class="view-panel">
+      <div class="callout">
+        <strong>VaultWatch:</strong> Scan phone storage in one tap for leaked API keys, private keys, database URIs, and high-entropy credentials. Everything stays 100% on-device.
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Full-Phone Secrets Scan</div>
+            <div class="card-subtitle">Tap once to scan device storage folders, or pick specific files / paste text</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-sm" id="btn-vault-import">Import JSON / SARIF</button>
+            <input type="file" id="input-vault-import" class="hidden-input" accept=".json,.sarif">
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" id="btn-vault-phone" style="margin-bottom: 12px;">Scan Phone Storage (1-Tap)</button>
+        <input type="file" id="input-vault-folder" class="hidden-input" webkitdirectory multiple>
+        <input type="file" id="input-vault-files" class="hidden-input" multiple>
+
+        <div class="controls-row">
+          <button class="btn btn-sm" id="btn-vault-files">Pick Individual Files</button>
+          <label class="checkbox-label"><input type="checkbox" id="opt-redact" checked><span>Redact secrets</span></label>
+          <div class="slider-wrap">
+            <span>Entropy:</span>
+            <input type="range" id="opt-entropy" min="3.0" max="5.0" step="0.1" value="3.8">
+            <strong id="opt-entropy-val">3.8</strong>
+          </div>
+        </div>
+
+        <div id="vault-queue-status" style="font-size: 0.79rem; color: var(--text-secondary); margin-bottom: 10px;">Ready to scan device storage.</div>
+        <textarea id="vault-paste" class="textarea" placeholder="Or paste config / .env / text to scan locally..."></textarea>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-vault-run">Run Secrets Scan</button>
+          <button class="btn btn-success" id="btn-vault-send">Send Findings to CaseBook</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">VaultWatch Findings</div>
+          <span class="badge badge-blue" id="vault-count-badge">0 matches</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Redacted Value</th><th>Entropy</th></tr></thead>
+            <tbody id="vault-tbody"><tr><td colspan="5" class="empty-state">Tap "Scan Phone Storage" or run a scan to view detected secrets.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NETSONAR -->
+    <section id="view-netsonar" class="view-panel">
+      <div class="callout">
+        <strong>NetSonar (Home IoT Mapper):</strong> Analyzes <strong>Nmap / Zenmap XML</strong> scans and <strong>PCAPdroid (<code>.pcap</code> / <code>.pcapng</code>)</strong> captures to rank risky Home IoT devices (cameras, smart plugs, routers, NAS, smart TVs, hubs) using an on-device Isolation Forest anomaly scorer.
+      </div>
+
+      <details class="guide-box">
+        <summary>How to Export XML from Nmap (CLI) or Zenmap (GUI) &amp; Supported Versions</summary>
+        <div class="guide-body">
+          <div><strong>Nmap CLI (Command Line):</strong> Run <code>nmap -sV -O -oX home_iot.xml 192.168.1.0/24</code> (or faster: <code>nmap -F -sV -oX home_iot.xml 192.168.1.0/24</code>). The <code>-oX</code> flag writes the standard XML file you upload here.</div>
+          <div><strong>Zenmap (Nmap GUI):</strong> Enter your home subnet (e.g., <code>192.168.1.0/24</code>) and click <strong>Scan</strong>. When finished, go to <strong>Scan → Save Scan</strong> and set the file type to <strong>Nmap XML Format (*.xml)</strong>.</div>
+          <div><strong>Supported Nmap Versions:</strong> Works with all standard Nmap <strong>5.x, 6.x, and 7.x</strong> releases (including current <strong>7.94–7.96+</strong>), because Nmap's <code>&lt;nmaprun&gt;</code> XML schema has remained backward-compatible across versions.</div>
+          <div><strong>PCAPdroid (Android):</strong> In PCAPdroid, set Traffic Dump to <strong>PCAP file</strong>, capture your home Wi-Fi traffic, tap Stop, and upload the saved <code>.pcap</code> directly below.</div>
+        </div>
+      </details>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Load Home IoT Network Data</div>
+            <div class="card-subtitle">Accepts Nmap/Zenmap <code>.xml</code> and PCAPdroid <code>.pcap</code> / <code>.pcapng</code></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-net-xml">Upload Nmap XML</button>
+            <button class="btn btn-primary" id="btn-net-pcap">Upload PCAPdroid .pcap</button>
+            <button class="btn btn-success" id="btn-net-promote">Send Risky Devices to CaseBook</button>
+            <input type="file" id="input-net-xml" class="hidden-input" accept=".xml" multiple>
+            <input type="file" id="input-net-pcap" class="hidden-input" accept=".pcap,.pcapng,.cap">
+          </div>
+        </div>
+        <div class="controls-row" style="margin-bottom: 6px;">
+          <input type="text" id="net-search" class="input-sm" placeholder="Filter by IP, device name, port, or IoT protocol..." style="flex:1;min-width:180px;">
+          <span class="badge badge-blue" id="net-summary-badge">0 devices</span>
+        </div>
+        <div style="font-size: 0.77rem; color: var(--text-secondary);">
+          <strong>How filtering works:</strong> Live matches any text across IP addresses, hostnames, device types, open port numbers, and IoT protocol labels. Try typing <code>554</code> or <code>rtsp</code> (cameras), <code>1883</code> or <code>mqtt</code> (smart plugs/sensors), <code>8123</code> (smart hubs), <code>8008</code> or <code>cast</code> (smart TVs), <code>23</code> or <code>telnet</code> (legacy admin), or <code>1900</code> / <code>upnp</code> (routers &amp; media).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Home IoT Topology Map</div>
+            <div class="card-subtitle">Dashed Magenta = Smart IoT · Solid Vermilion = High-Risk · Tap any device to inspect</div>
+          </div>
+        </div>
+        <div class="topo-wrap" id="net-topo-container">
+          <div class="empty-state">Upload an Nmap XML or PCAPdroid .pcap file to map your Home IoT network.</div>
+        </div>
+      </div>
+
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Ranked Home Devices</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rank</th><th>Device / IP</th><th>Ports</th><th>Risk Score</th><th>Priority</th></tr></thead>
+              <tbody id="net-tbody"><tr><td colspan="5" class="empty-state">No devices mapped yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Device Inspector</div></div>
+          <div id="net-inspector" class="inspector-box">
+            <div class="empty-state">Tap a device in the map or table to inspect open ports and IoT protocols.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CODESHIELD -->
+    <section id="view-codeshield" class="view-panel">
+      <div class="callout">
+        <strong>CodeShield:</strong> On-device static security auditor for Python, JS/TS, PHP, Java, and C/C++ files. Flags injection sinks, unsafe C/C++ buffer functions, TLS bypasses, and weak crypto.
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Static Security Auditor</div>
+            <div class="card-subtitle">Scan local source files or pasted snippets</div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button class="btn btn-primary" id="btn-code-folder">Select Source Folder</button>
+          <button class="btn" id="btn-code-files">Select Source Files</button>
+          <input type="file" id="input-code-folder" class="hidden-input" webkitdirectory multiple>
+          <input type="file" id="input-code-files" class="hidden-input" multiple>
+          <span id="code-queue-status" style="font-size: 0.8rem; color: var(--text-muted);">No source files queued.</span>
+        </div>
+        <textarea id="code-paste" class="textarea" placeholder="Paste source code here to audit..."></textarea>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-code-run">Run CodeShield Audit</button>
+          <button class="btn btn-success" id="btn-code-send">Send Findings to CaseBook</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">CodeShield Findings</div>
+          <span class="badge badge-iot" id="code-count-badge">0 issues</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Code Line</th><th>Remediation</th></tr></thead>
+            <tbody id="code-tbody"><tr><td colspan="5" class="empty-state">No code issues flagged yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GHOSTTRACE -->
+    <section id="view-ghosttrace" class="view-panel">
+      <div class="callout">
+        <strong>GhostTrace:</strong> Extracts hidden PDF, Office (<code>.docx</code>, <code>.xlsx</code>, <code>.pptx</code>), and image EXIF/GPS metadata plus LSB steganography analysis completely on-device.
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Document &amp; Image Metadata Auditor</div>
+            <div class="card-subtitle">Checks author usernames, internal paths, GPS coordinates, and LSB image anomalies</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-ghost-upload">Select Local Files</button>
+            <button class="btn btn-success" id="btn-ghost-promote">Send Leaks to CaseBook</button>
+            <input type="file" id="input-ghost-files" class="hidden-input" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png,.bmp,.html,.htm,.svg,.xml,.txt" multiple>
+          </div>
+        </div>
+        <div id="ghost-status" style="font-size: 0.8rem; color: var(--text-secondary);">Select PDF, Office, or image files from your device to audit.</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Metadata Audit Results</div>
+          <span class="badge badge-blue" id="ghost-count-badge">0 files</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Risk</th><th>File</th><th>Format</th><th>Extracted Metadata</th><th>Leak Flags</th></tr></thead>
+            <tbody id="ghost-tbody"><tr><td colspan="5" class="empty-state">No files audited yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5B. THREATLENS (IOC EXTRACTOR + ML MODEL SCANNER + LOOKALIKE DOMAIN & CRYPTO GUARD) -->
+    <section id="view-threatlens" class="view-panel">
+      <div class="callout">
+        <strong>ThreatLens:</strong> On-device Blue Team utility combining an <strong>IOC Extractor &amp; Defanger</strong>, an <strong>AI/ML Model Serialization Scanner</strong> (inspects <code>.pkl</code>/<code>.pt</code>/<code>.pth</code>/<code>.joblib</code> safely without executing), a <strong>Lookalike Domain Guard</strong>, and a <strong>Passphrase &amp; SHA-256 Hash Tool</strong>.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">IOC Extractor &amp; Defanger</div>
+              <div class="card-subtitle">Pulls IPs, URLs, domains, CVEs, and MD5/SHA hashes from logs or reports</div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-primary" id="btn-ioc-upload">Upload Log / Report</button>
+              <input type="file" id="input-ioc-file" class="hidden-input" accept=".txt,.log,.csv,.json,.xml,.md">
+            </div>
+          </div>
+          <textarea id="ioc-paste" class="textarea" placeholder="Paste threat advisory, firewall log, or email headers here..."></textarea>
+          <div class="controls-row" style="margin-bottom: 10px;">
+            <label class="checkbox-label"><input type="checkbox" id="opt-defang" checked><span>Defang IPs &amp; URLs for safe sharing</span></label>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="btn-ioc-run">Extract IOCs</button>
+            <button class="btn btn-success btn-sm" id="btn-ioc-send">Send IOCs to CaseBook</button>
+          </div>
+          <div id="ioc-results-box" style="margin-top: 12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">AI / ML Model Safety Scanner</div>
+              <div class="card-subtitle">Detects unsafe pickle / code-execution opcodes in <code>.pkl</code>, <code>.pt</code>, <code>.pth</code>, <code>.joblib</code></div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-sm btn-primary" id="btn-ml-upload">Scan Model File</button>
+              <input type="file" id="input-ml-file" class="hidden-input" accept=".pkl,.pickle,.pt,.pth,.ckpt,.joblib,.bin">
+            </div>
+          </div>
+          <div id="ml-results-box" class="inspector-box" style="margin-bottom: 14px;">
+            <div style="font-size:0.81rem;color:var(--text-secondary);">Upload a local ML model file to inspect its binary serialization opcodes safely on-device.</div>
+          </div>
+          <button class="btn btn-success btn-sm" id="btn-ml-send" style="margin-bottom: 16px;">Send Model Alerts to CaseBook</button>
+
+          <div class="card-header" style="margin-top: 4px;">
+            <div>
+              <div class="card-title">Lookalike Domain Guard &amp; Quick Crypto</div>
+              <div class="card-subtitle">Generate typosquatting watchlists, strong passphrases, or file SHA-256</div>
+            </div>
+          </div>
+          <div class="controls-row">
+            <input type="text" id="domain-input" class="input-sm" placeholder="Domain to protect (e.g., example.org)" style="flex:1;">
+            <button class="btn btn-sm btn-primary" id="btn-domain-gen">Check Lookalikes</button>
+          </div>
+          <div id="domain-results-box" style="font-size:0.78rem;color:var(--text-secondary);margin-bottom: 12px;"></div>
+
+          <div class="btn-group">
+            <button class="btn btn-sm" id="btn-gen-pass">Generate Strong Passphrase</button>
+            <button class="btn btn-sm" id="btn-hash-file">Compute File SHA-256</button>
+            <input type="file" id="input-hash-file" class="hidden-input">
+          </div>
+          <div id="crypto-out" class="mono" style="margin-top:8px;font-size:0.77rem;color:var(--accent);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PACKETPULSE -->
+    <section id="view-packetpulse" class="view-panel">
+      <div class="callout">
+        <strong>PacketPulse:</strong> Full on-device dissector for <strong>PCAPdroid (<code>.pcap</code> / <code>.pcapng</code>)</strong> captures, <strong>Traffic CSV</strong> exports, and <strong>Web Scan JSON/XML</strong> reports. Flags cleartext HTTP credentials, URL tokens, unencrypted IoT protocols (Telnet, FTP, MQTT, RTSP), and top talkers.
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">PCAPdroid &amp; Traffic Capture Inspector</div>
+            <div class="card-subtitle">Supports PCAPdroid <code>.pcap</code> / <code>.pcapng</code>, Traffic <code>.csv</code>, and Scan <code>.json</code> / <code>.xml</code></div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="btn-pkt-upload">Upload PCAPdroid / Capture</button>
+            <button class="btn btn-success" id="btn-pkt-promote">Send Alerts to CaseBook</button>
+            <input type="file" id="input-pkt-file" class="hidden-input" accept=".pcap,.pcapng,.cap,.csv,.json,.xml">
+          </div>
+        </div>
+        <div id="pkt-stats" style="font-size: 0.81rem; color: var(--text-secondary);">Upload a PCAPdroid capture or Traffic CSV to dissect packets on-device.</div>
+      </div>
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Traffic Alerts &amp; Leaks</div>
+            <span class="badge badge-high" id="pkt-alert-badge">0 alerts</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Severity</th><th>Indicator</th><th>Flow / Target</th><th>Details</th></tr></thead>
+              <tbody id="pkt-tbody"><tr><td colspan="4" class="empty-state">No traffic alerts yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Top Talkers &amp; Flows</div></div>
+          <div id="pkt-talkers" class="inspector-box">
+            <div class="empty-state">Top communicating hosts and flows will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SHIELDGRID -->
+    <section id="view-posture" class="view-panel">
+      <div class="callout">
+        <strong>ShieldGrid:</strong> Track Home IoT &amp; Blue Team hardening controls, import <strong>STIG (<code>.ckl</code>/<code>.cklb</code>)</strong> or <strong>XCCDF Compliance XML</strong> checklists, and map defensive coverage on the <strong>ATT&amp;CK Matrix</strong>.
+      </div>
+      <div class="grid-main-side">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hardening Baseline &amp; Checklist Import</div>
+              <div class="card-subtitle">Verify controls or import STIG / XCCDF checklists</div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-sm" id="btn-stig-import">Import STIG / XCCDF</button>
+              <button class="btn btn-success btn-sm" id="btn-posture-promote">Send Gaps to CaseBook</button>
+              <input type="file" id="input-stig-file" class="hidden-input" accept=".ckl,.cklb,.xml,.json">
+            </div>
+          </div>
+          <div id="stig-status" style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;"></div>
+          <div id="posture-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Domain Readiness</div></div>
+          <div id="posture-domains" class="inspector-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">ATT&amp;CK Coverage Matrix</div>
+            <div class="card-subtitle">Maps adversary techniques to your local defenses — tap any tile to cycle: ○ Unmapped → ✓ Covered → ◐ Partial → ✕ Gap</div>
+          </div>
+        </div>
+        <div style="font-size: 0.79rem; color: var(--text-secondary); margin-bottom: 12px;">
+          <strong>What this does:</strong> Each column represents a stage of an attack (tactic) and each tile is a specific technique. All tiles start <strong>Unmapped</strong>. Mark techniques as <strong>Covered</strong> when you have active prevention or monitoring, <strong>Partial</strong> when controls are incomplete, or <strong>Gap</strong> where defenses are missing. Your matrix is automatically included in the unified <strong>CaseBook JSON export</strong> and the <strong>PDF Export Report</strong>.
+        </div>
+        <div id="attack-matrix-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- 8. CASEBOOK -->
+    <section id="view-casebook" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">CaseBook — Findings &amp; PDF Report</div>
+            <div class="card-subtitle">Unified triage across all modules</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="btn-add-case">+ Manual Alert</button>
+            <button class="btn btn-sm" id="btn-exp-json">JSON</button>
+            <button class="btn btn-sm" id="btn-exp-csv">CSV</button>
+            <button class="btn btn-success btn-sm" id="btn-exp-pdf">Export Report (PDF)</button>
+          </div>
+        </div>
+        <div class="controls-row">
+          <input type="text" id="cb-search" class="input-sm" placeholder="Search alerts, devices, files..." style="flex:1;min-width:170px;">
+          <select id="cb-sev" class="input-sm">
+            <option value="all">All Severities</option>
+            <option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option>
+          </select>
+          <select id="cb-mod" class="input-sm">
+            <option value="all">All Modules</option>
+            <option>VaultWatch</option><option>NetSonar</option><option>CodeShield</option><option>GhostTrace</option><option>ThreatLens</option><option>PacketPulse</option><option>ShieldGrid</option><option>Manual</option>
+          </select>
+          <select id="cb-status" class="input-sm">
+            <option value="all">All Statuses</option>
+            <option>Open</option><option>Investigating</option><option>Mitigated</option><option>False Positive</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Severity</th><th>Module</th><th>Alert &amp; Evidence</th><th>Asset / File</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="casebook-tbody"><tr><td colspan="6" class="empty-state">No alerts in CaseBook yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- 9. COMPREHENSIVE HELP & FILE FORMAT EXAMPLES -->
+    <section id="view-help" class="view-panel">
+      <div class="callout">
+        <strong>CobaltVane Help Center:</strong> Complete offline guide covering every module, workflow, privacy guarantee, and downloadable example files for every accepted format. All sample files use generic RFC 5737 (<code>192.0.2.x</code>) and zeroed placeholder data and can be downloaded and uploaded right back into CobaltVane.
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">1. Quick Start &amp; Blue Team Workflow</div>
+            <div class="card-subtitle">How CobaltVane's seven modules connect together</div>
+          </div>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-secondary);display:grid;gap:8px;">
+          <div><strong>Step 1 — Collect or Scan:</strong> Run a 1-tap phone storage scan in <strong>VaultWatch</strong>, upload a PCAPdroid capture to <strong>PacketPulse</strong>, map Home IoT devices from Nmap XML or PCAPdroid in <strong>NetSonar</strong>, audit code in <strong>CodeShield</strong>, or inspect document/photo metadata in <strong>GhostTrace</strong>.</div>
+          <div><strong>Step 2 — Triage &amp; Send to CaseBook:</strong> Tap any green <strong>Send to CaseBook</strong> button to promote findings into your unified incident register without duplicates.</div>
+          <div><strong>Step 3 — Map Coverage &amp; Export:</strong> Track hardening controls and ATT&amp;CK technique coverage in <strong>ShieldGrid</strong>, then tap <strong>Export Report</strong> (top bar or CaseBook) to print a clean PDF report, or export one unified <strong>JSON</strong> file containing all findings, IoT devices, posture controls, and your ATT&amp;CK Coverage Matrix.</div>
+          <div><strong>100% Offline &amp; Private:</strong> All parsing, binary packet dissection, metadata extraction, and anomaly scoring run strictly on-device with zero external servers or telemetry.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">2. Module-by-Module User Manual</div>
+            <div class="card-subtitle">Tap any section to expand instructions and tips</div>
+          </div>
+        </div>
+
+        <details class="guide-box" open>
+          <summary>VaultWatch — Full-Phone Secrets &amp; Credential Scanner</summary>
+          <div class="guide-body">
+            <div>Tap <strong>Scan Phone Storage (1-Tap)</strong> to scan folders on your device, or pick individual files / paste text. Keep <strong>Redact secrets</strong> enabled to mask exposed keys in tables and reports. Adjust the <strong>Entropy</strong> slider (default <code>3.8</code>) to tune sensitivity for generic high-entropy tokens. Tap <strong>Send Findings to CaseBook</strong> when done.</div>
+          </div>
+        </details>
+
+        <details class="guide-box">
+          <summary>PacketPulse — PCAPdroid &amp; Traffic Capture Dissector</summary>
+          <div class="guide-body">
+            <div><strong>Capturing with PCAPdroid (Android):</strong> Open PCAPdroid → set Traffic Dump to <strong>PCAP file</strong> → tap Ready/Start to capture Wi-Fi or app traffic → tap Stop → upload the saved <code>.pcap</code> or <code>.pcapng</code> here.</div>
+            <div><strong>What PacketPulse detects:</strong> Cleartext HTTP <code>Authorization: Basic/Bearer</code> headers, sensitive URL query parameters (<code>password=</code>, <code>token=</code>, <code>api_key=</code>), unencrypted IoT/legacy protocols (Telnet 23, FTP 21, RTSP 554, MQTT 1883), plus Traffic CSV and Web Scan JSON/XML imports.</div>
+          </div>
+        </details>
+
+        <details class="guide-box">
+          <summary>NetSonar — Home IoT Mapper, Nmap/Zenmap XML &amp; Filter Guide</summary>
+          <div class="guide-body">
+            <div><strong>Nmap CLI:</strong> Run <code>nmap -sV -O -oX home_iot.xml 192.168.1.0/24</code> (compatible with Nmap <strong>5.x, 6.x, and 7.x</strong> including 7.94–7.96+).</div>
+            <div><strong>Zenmap GUI:</strong> Run your scan → click <strong>Scan → Save Scan</strong> → select <strong>Nmap XML Format (*.xml)</strong>.</div>
+            <div><strong>PCAPdroid Input:</strong> Upload a <code>.pcap</code>/<code>.pcapng</code> capture to automatically map active local IPv4 devices and open ports without running Nmap.</div>
+            <div><strong>Filter Examples:</strong> Type <code>554</code> or <code>rtsp</code> (cameras), <code>1883</code> or <code>mqtt</code> (smart plugs), <code>8123</code> (smart hubs), <code>8008</code> or <code>cast</code> (smart TVs), <code>23</code> or <code>telnet</code> (legacy admin), or <code>1900</code> / <code>upnp</code> (routers &amp; media).</div>
+          </div>
+        </details>
+
+        <details class="guide-box">
+          <summary>CodeShield — Offline Static Code Auditor</summary>
+          <div class="guide-body">
+            <div>Select a source folder, individual files, or paste code (Python, JS/TS, PHP, Java, C/C++). Flags dynamic <code>eval/exec</code>, DOM <code>innerHTML</code> XSS, <code>shell=True</code>/<code>system()</code> command injection, SQL string concatenation, disabled TLS verification, weak hashes, and unsafe C/C++ buffer calls (<code>strcpy</code>, <code>gets</code>, <code>sprintf</code>).</div>
+          </div>
+        </details>
+
+        <details class="guide-box">
+          <summary>GhostTrace — Document Metadata &amp; Image Steganography Auditor</summary>
+          <div class="guide-body">
+            <div>Extracts PDF Info dictionaries &amp; embedded paths, Office Open XML (<code>.docx</code>/<code>.xlsx</code>/<code>.pptx</code>) author/company properties, HTML <code>&lt;meta&gt;</code> tags, JPEG EXIF camera/GPS tags, and runs LSB pixel-plane balance checks on PNG/JPG/BMP images to flag potential hidden payloads.</div>
+          </div>
+        </details>
+
+        <details class="guide-box">
+          <summary>ShieldGrid &amp; CaseBook — Hardening, ATT&amp;CK Matrix &amp; Unified Exports</summary>
+          <div class="guide-body">
+            <div><strong>Hardening &amp; STIG/XCCDF:</strong> Check off verified controls or import STIG <code>.ckl</code>/<code>.cklb</code> and XCCDF compliance XML files to pull open gaps into CaseBook.</div>
+            <div><strong>ATT&amp;CK Coverage Matrix:</strong> Starts completely <strong>Unmapped</strong>. Tap any technique tile to cycle through <code>Covered</code>, <code>Partial</code>, and <code>Gap</code>. Your matrix is automatically saved into the unified <strong>CaseBook JSON</strong> export and printed in the <strong>Export Report (PDF)</strong>.</div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">3. Correctly Formatted Example Files (All 15 Accepted Types)</div>
+            <div class="card-subtitle">Download any example below and upload it straight into its matching tab to verify</div>
+          </div>
+        </div>
+      </div>
+      <div id="help-formats-container"></div>
+    </section>
+  </main>
+
+  <!-- Printable PDF Report Container -->
+  <div id="print-report-sheet"></div>
+
+  <!-- Bottom Mobile Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="bridge"><span>Bridge</span><span class="nav-badge" id="badge-bridge">HQ</span></button>
+      <button class="nav-btn" data-tab="vaultwatch"><span>VaultWatch</span><span class="nav-badge" id="badge-vault">0</span></button>
+      <button class="nav-btn" data-tab="packetpulse"><span>PacketPulse</span><span class="nav-badge" id="badge-pkt">0</span></button>
+      <button class="nav-btn" data-tab="netsonar"><span>NetSonar</span><span class="nav-badge" id="badge-net">0</span></button>
+      <button class="nav-btn" data-tab="codeshield"><span>CodeShield</span><span class="nav-badge" id="badge-code">0</span></button>
+      <button class="nav-btn" data-tab="ghosttrace"><span>GhostTrace</span><span class="nav-badge" id="badge-ghost">0</span></button>
+      <button class="nav-btn" data-tab="threatlens"><span>ThreatLens</span><span class="nav-badge" id="badge-threat">0</span></button>
+      <button class="nav-btn" data-tab="posture"><span>ShieldGrid</span><span class="nav-badge" id="badge-posture">0%</span></button>
+      <button class="nav-btn" data-tab="casebook"><span>CaseBook</span><span class="nav-badge" id="badge-cases">0</span></button>
+    </div>
+  </nav>
+
+  <!-- Modal: Manual Alert -->
+  <div class="modal-backdrop" id="modal-case" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Log Manual Alert</h3>
+      <div class="form-group"><label for="mc-title">Title</label><input type="text" id="mc-title" class="input-sm" placeholder="e.g., Smart camera using default password"></div>
+      <div class="form-group"><label for="mc-sev">Severity</label><select id="mc-sev" class="input-sm"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option><option>Info</option></select></div>
+      <div class="form-group"><label for="mc-loc">Device / File</label><input type="text" id="mc-loc" class="input-sm" placeholder="e.g., 192.168.1.44"></div>
+      <div class="form-group"><label for="mc-detail">Details &amp; Fix</label><textarea id="mc-detail" class="textarea" style="min-height: 70px;"></textarea></div>
+      <div class="btn-group" style="justify-content: flex-end;">
+        <button class="btn" id="btn-cancel-case">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-case">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset -->
+  <div class="modal-backdrop" id="modal-reset" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Reset CobaltVane?</h3>
+      <p>This clears all locally stored findings, mapped IoT devices, metadata results, packet alerts, and checklist progress.</p>
+      <div class="btn-group" style="justify-content: flex-end;">
+        <button class="btn" id="btn-cancel-reset">Cancel</button>
+        <button class="btn btn-danger" id="btn-confirm-reset">Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'cobaltvane_mobile_v1';
+
+      const POSTURE_CONTROLS = [
+        { id: 'c1', domain: 'Secrets & Identity', severity: 'Critical', title: 'Zero hardcoded keys or passwords in local files', desc: 'Verified via VaultWatch scan with rotated credentials.' },
+        { id: 'c2', domain: 'Secrets & Identity', severity: 'High', title: 'Unique strong passwords & MFA on router and NAS', desc: 'Default vendor credentials changed on all home devices.' },
+        { id: 'c3', domain: 'Home IoT Network', severity: 'Critical', title: 'Smart IoT devices isolated on Guest / IoT VLAN', desc: 'Cameras, smart plugs, and TVs segmented from phones and laptops.' },
+        { id: 'c4', domain: 'Home IoT Network', severity: 'High', title: 'UPnP, Telnet (23), and remote WAN admin disabled', desc: 'Prevents automatic port forwarding and cleartext management.' },
+        { id: 'c5', domain: 'Home IoT Network', severity: 'High', title: 'IoT firmware & router auto-updates enabled', desc: 'Cameras, hubs, and mesh nodes running current patched firmware.' },
+        { id: 'c6', domain: 'Code Security', severity: 'High', title: 'Static security checks pass before deployment', desc: 'No eval/shell=True/unsafe C buffer functions or SQL concatenation.' },
+        { id: 'c7', domain: 'Code Security', severity: 'Medium', title: 'Strict TLS certificate validation enforced', desc: 'No verify=False overrides or wildcard CORS in apps.' },
+        { id: 'c8', domain: 'Metadata Hygiene', severity: 'Medium', title: 'Shared photos & PDFs scrubbed of EXIF/GPS & paths', desc: 'Verified via GhostTrace before posting or emailing.' },
+        { id: 'c9', domain: 'Traffic Monitoring', severity: 'High', title: 'No cleartext HTTP credentials in PCAPdroid captures', desc: 'Verified via PacketPulse inspection of mobile & IoT traffic.' },
+        { id: 'c10', domain: 'Traffic Monitoring', severity: 'Medium', title: 'Encrypted DNS (DoH/DoT) enabled on router & phone', desc: 'Prevents local DNS snooping and spoofing.' },
+        { id: 'c11', domain: 'Resilience', severity: 'Medium', title: 'Encrypted offline backups verified', desc: 'Key phone/NAS data backed up and restore-tested.' },
+        { id: 'c12', domain: 'Resilience', severity: 'Low', title: 'Unknown Wi-Fi devices audited regularly', desc: 'Home device list reconciled via NetSonar Nmap/PCAP scans.' }
+      ];
+
+      const ATTACK_MATRIX = [
+        { tactic: 'Initial Access', items: [{ id: 'T1190', name: 'Exploit Public App' }, { id: 'T1133', name: 'External Remote Services' }] },
+        { tactic: 'Credential Access', items: [{ id: 'T1552', name: 'Unsecured Credentials' }, { id: 'T1040', name: 'Network Sniffing' }] },
+        { tactic: 'Discovery', items: [{ id: 'T1046', name: 'Network Service Discovery' }, { id: 'T1018', name: 'Remote System Discovery' }] },
+        { tactic: 'Lateral Movement', items: [{ id: 'T1021', name: 'Remote Services (SSH/SMB)' }, { id: 'T1210', name: 'Exploit Internal Service' }] },
+        { tactic: 'Collection & Exfil', items: [{ id: 'T1005', name: 'Local Sensitive Files' }, { id: 'T1048', name: 'Cleartext Exfiltration' }] },
+        { tactic: 'IoT / Network Impact', items: [{ id: 'T1498', name: 'IoT Botnet / DoS Abuse' }, { id: 'T1565', name: 'Device Config Tampering' }] }
+      ];
+
+      const state = {
+        theme: 'light',
+        activeTab: 'bridge',
+        cases: [],
+        vaultFindings: [],
+        codeFindings: [],
+        hosts: [],
+        selectedHostIp: null,
+        ghostFiles: [],
+        pktAlerts: [],
+        pktTalkers: [],
+        iocItems: [],
+        mlFindings: [],
+        postureChecked: {},
+        attackCoverage: {},
+        vaultQueue: [],
+        codeQueue: [],
+        filters: { search: '', sev: 'all', mod: 'all', status: 'all' }
+      };
+
+      function applyTheme(t) {
+        state.theme = t === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const btn = document.getElementById('btn-theme-toggle');
+        if (btn) btn.textContent = state.theme === 'light' ? 'Dark Theme' : 'Light Theme';
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (s && typeof s === 'object') {
+            if (s.theme === 'dark' || s.theme === 'light') state.theme = s.theme;
+            ['cases', 'vaultFindings', 'codeFindings', 'hosts', 'ghostFiles', 'pktAlerts', 'pktTalkers', 'iocItems', 'mlFindings'].forEach(function (k) {
+              if (Array.isArray(s[k])) state[k] = s[k];
+            });
+            if (s.postureChecked && typeof s.postureChecked === 'object') state.postureChecked = s.postureChecked;
+            if (s.attackCoverage && typeof s.attackCoverage === 'object') state.attackCoverage = s.attackCoverage;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            theme: state.theme,
+            cases: state.cases.slice(0, 800),
+            vaultFindings: state.vaultFindings.slice(0, 300),
+            codeFindings: state.codeFindings.slice(0, 300),
+            hosts: state.hosts.slice(0, 300),
+            ghostFiles: state.ghostFiles.slice(0, 120),
+            pktAlerts: state.pktAlerts.slice(0, 250),
+            pktTalkers: state.pktTalkers.slice(0, 50),
+            iocItems: state.iocItems.slice(0, 200),
+            mlFindings: state.mlFindings.slice(0, 100),
+            postureChecked: state.postureChecked,
+            attackCoverage: state.attackCoverage
+          }));
+        } catch (e) {}
+      }
+
+      function uid() { return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+      function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      function toast(msg, type) {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type || '');
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+        }, 3000);
+      }
+      // Colorblind-safe badges with distinct geometric shapes + contrast
+      function sevBadge(sev) {
+        const map = {
+          Critical: ['badge-crit', '▲'],
+          High: ['badge-high', '◆'],
+          Medium: ['badge-med', '●'],
+          Low: ['badge-blue', '■'],
+          Info: ['badge-slate', '○']
+        };
+        const pair = map[sev] || ['badge-slate', '○'];
+        return '<span class="badge ' + pair[0] + '">' + pair[1] + ' ' + esc(sev) + '</span>';
+      }
+      function entropy(str) {
+        if (!str || !str.length) return 0;
+        const c = {}; for (let i = 0; i < str.length; i++) c[str[i]] = (c[str[i]] || 0) + 1;
+        let e = 0; for (const k in c) { const p = c[k] / str.length; e -= p * Math.log2(p); }
+        return Math.round(e * 100) / 100;
+      }
+      function redact(val, on) {
+        const s = String(val || '');
+        if (!on) return s;
+        return s.length <= 8 ? '****' : s.slice(0, 4) + '••••••••' + s.slice(-3);
+      }
+      function addCase(item) {
+        const dup = state.cases.some(function (x) {
+          return x.module === item.module && x.title === item.title && x.location === item.location && x.evidence === item.evidence;
+        });
+        if (!dup) { state.cases.unshift(item); return true; }
+        return false;
+      }
+      async function readFiles(fileList, maxN) {
+        const out = [];
+        const skip = /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|tar|exe|dll|bin|woff2?|ttf|mp4|mp3|avi|class|jar|apk)$/i;
+        const arr = Array.from(fileList || []).slice(0, maxN || 300);
+        for (let i = 0; i < arr.length; i++) {
+          const f = arr[i];
+          if (f.size > 2 * 1024 * 1024 || skip.test(f.name)) continue;
+          try { out.push({ name: f.webkitRelativePath || f.name, content: await f.text() }); } catch (e) {}
+        }
+        return out;
+      }
+
+      /* ---------------- PURE-JS PCAPDROID (.pcap & .pcapng) BINARY DISSECTOR ---------------- */
+      function ipToStr(b, o) { return b[o] + '.' + b[o + 1] + '.' + b[o + 2] + '.' + b[o + 3]; }
+
+      function parsePcapBinary(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        if (bytes.length < 24) throw new Error('File too small to be a valid PCAP.');
+        const packets = [];
+        const magicLE = view.getUint32(0, true);
+        const magicBE = view.getUint32(0, false);
+
+        if (magicLE === 0x0a0d0d0a) {
+          let off = 0, linkType = 101;
+          while (off + 12 <= bytes.length && packets.length < 4000) {
+            const bType = view.getUint32(off, true), bLen = view.getUint32(off + 4, true);
+            if (bLen < 12 || off + bLen > bytes.length) break;
+            if (bType === 0x00000001 && off + 10 <= bytes.length) linkType = view.getUint16(off + 8, true);
+            else if (bType === 0x00000006 && off + 28 <= bytes.length) {
+              const capLen = view.getUint32(off + 20, true);
+              if (off + 28 + capLen <= bytes.length) packets.push({ linkType: linkType, ts: packets.length, data: bytes.subarray(off + 28, off + 28 + capLen) });
+            }
+            off += bLen;
+          }
+        } else if (magicLE === 0xa1b2c3d4 || magicLE === 0xa1b23c4d || magicBE === 0xa1b2c3d4 || magicBE === 0xa1b23c4d) {
+          const le = (magicLE === 0xa1b2c3d4 || magicLE === 0xa1b23c4d);
+          const linkType = view.getUint32(20, le);
+          let off = 24;
+          while (off + 16 <= bytes.length && packets.length < 4000) {
+            const capLen = view.getUint32(off + 8, le);
+            if (capLen > 65535 || off + 16 + capLen > bytes.length) break;
+            const tsSec = view.getUint32(off, le) + view.getUint32(off + 4, le) / 1e6;
+            packets.push({ linkType: linkType, ts: tsSec, data: bytes.subarray(off + 16, off + 16 + capLen) });
+            off += 16 + capLen;
+          }
+        } else {
+          throw new Error('Unrecognized PCAP/PCAPNG header.');
+        }
+
+        const parsed = [];
+        for (let i = 0; i < packets.length; i++) {
+          const p = packets[i].data, lt = packets[i].linkType;
+          let ipOff = -1;
+          if (lt === 101 || lt === 12 || lt === 228) ipOff = 0;
+          else if (lt === 1 && p.length >= 14) {
+            const ethType = (p[12] << 8) | p[13];
+            if (ethType === 0x0800) ipOff = 14;
+            else if (ethType === 0x8100 && p.length >= 18 && ((p[16] << 8) | p[17]) === 0x0800) ipOff = 18;
+          } else if (lt === 113 && p.length >= 16 && ((p[14] << 8) | p[15]) === 0x0800) ipOff = 16;
+          else if (lt === 276 && p.length >= 20 && ((p[0] << 8) | p[1]) === 0x0800) ipOff = 20;
+          if (ipOff < 0 || ipOff + 20 > p.length || (p[ipOff] >> 4) !== 4) continue;
+          const ihl = (p[ipOff] & 0x0f) * 4; if (ihl < 20 || ipOff + ihl > p.length) continue; const protoNum = p[ipOff + 9];
+          const srcIp = ipToStr(p, ipOff + 12), dstIp = ipToStr(p, ipOff + 16), l4Off = ipOff + ihl;
+          let srcPort = 0, dstPort = 0, proto = protoNum === 6 ? 'TCP' : protoNum === 17 ? 'UDP' : protoNum === 1 ? 'ICMP' : 'IP/' + protoNum, payload = '';
+          if ((protoNum === 6 || protoNum === 17) && l4Off + 4 <= p.length) {
+            srcPort = (p[l4Off] << 8) | p[l4Off + 1];
+            dstPort = (p[l4Off + 2] << 8) | p[l4Off + 3];
+            let payOff = l4Off + 8;
+            if (protoNum === 6 && l4Off + 13 < p.length) payOff = l4Off + ((p[l4Off + 12] >> 4) * 4);
+            if (payOff < p.length) {
+              const lim = Math.min(p.length, payOff + 260);
+              for (let j = payOff; j < lim; j++) {
+                const c = p[j];
+                if (c >= 32 && c <= 126) payload += String.fromCharCode(c);
+                else if (c === 10 || c === 13) payload += ' ';
+              }
+            }
+          }
+          parsed.push({ ts: packets[i].ts || i, srcIp: srcIp, dstIp: dstIp, srcPort: srcPort, dstPort: dstPort, proto: proto, payload: payload });
+        }
+        return { totalRaw: packets.length, packets: parsed };
+      }
+
+      /* ---------------- 1. VAULTWATCH ---------------- */
+      const SECRET_RULES = [
+        { id: 'aws-key', name: 'AWS Access Key ID', sev: 'Critical', re: /\b((?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16})\b/g, ent: false },
+        { id: 'gh-pat', name: 'GitHub Token', sev: 'Critical', re: /\b(gh[pousr]_[A-Za-z0-9_]{30,255}|github_pat_[A-Za-z0-9_]{22,255})\b/g, ent: false },
+        { id: 'stripe', name: 'Stripe API Key', sev: 'Critical', re: /\b((?:sk|rk)_(?:live|test)_[0-9a-zA-Z]{16,99})\b/g, ent: false },
+        { id: 'slack', name: 'Slack Token', sev: 'High', re: /\b(xox[baprs]-[0-9a-zA-Z-]{10,72})\b/g, ent: false },
+        { id: 'gapi', name: 'Google API Key', sev: 'High', re: /\b(AIza[0-9A-Za-z\-_]{35})\b/g, ent: false },
+        { id: 'llm-key', name: 'API Key Token', sev: 'Critical', re: /\b(sk-(?:proj-|ant-api03-)?[A-Za-z0-9\-_]{20,120})\b/g, ent: false },
+        { id: 'priv-key', name: 'Private Key Block', sev: 'Critical', re: /(-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----)/g, ent: false },
+        { id: 'jwt', name: 'JSON Web Token', sev: 'Medium', re: /\b(eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,})\b/g, ent: false },
+        { id: 'db-uri', name: 'Database URI with Password', sev: 'Critical', re: /\b((?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|amqp):\/\/[^:\s"']+:[^@\s"']+@[^\s"']+)/gi, ent: false },
+        { id: 'azure-conn', name: 'Cloud Storage Key', sev: 'Critical', re: /(DefaultEndpointsProtocol=https;AccountName=[^;]+;AccountKey=[A-Za-z0-9+/=]{20,})/g, ent: false },
+        { id: 'bearer', name: 'Hardcoded Bearer Token', sev: 'High', re: /Bearer\s+([A-Za-z0-9\-._~+/]{20,}=*)/g, ent: true },
+        { id: 'generic-sec', name: 'Generic Secret Assignment', sev: 'High', re: /(?:api[_-]?key|api[_-]?secret|secret[_-]?key|client[_-]?secret|access[_-]?token|auth[_-]?token)\s*[:=]\s*["']([A-Za-z0-9\-_/.+=]{12,})["']/gi, ent: true },
+        { id: 'generic-pw', name: 'Hardcoded Password', sev: 'High', re: /(?:password|passwd|db_pass|pwd)\s*[:=]\s*["']([^"'\s]{8,})["']/gi, ent: true }
+      ];
+
+      function runVaultWatch(extraTargets) {
+        const doRedact = document.getElementById('opt-redact').checked;
+        const minEnt = parseFloat(document.getElementById('opt-entropy').value) || 3.8;
+        const paste = document.getElementById('vault-paste').value.trim();
+        const targets = (extraTargets || state.vaultQueue).slice();
+        if (paste) targets.push({ name: 'pasted-text.env', content: paste });
+        if (!targets.length) { toast('Tap "Scan Phone Storage", pick files, or paste text first.', 'warn'); return; }
+        const found = [];
+        targets.forEach(function (t) {
+          const lines = String(t.content || '').split(/\r?\n/);
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i]; if (!line || line.length > 4000) continue;
+            SECRET_RULES.forEach(function (r) {
+              r.re.lastIndex = 0; let m;
+              while ((m = r.re.exec(line)) !== null) {
+                const raw = m[1] || m[0];
+                if (/^(?:example|changeme|placeholder|your[_-]|xxx+|test)/i.test(raw)) continue;
+                const ent = entropy(raw);
+                if (r.ent && ent < minEnt) continue;
+                found.push({
+                  id: uid(), module: 'VaultWatch', ruleId: r.id, title: r.name, severity: r.sev,
+                  location: t.name + ':' + (i + 1), evidence: redact(raw, doRedact), entropy: ent,
+                  remediation: 'Rotate this credential immediately and remove it from device storage.',
+                  status: 'Open', ts: new Date().toISOString()
+                });
+              }
+            });
+          }
+        });
+        state.vaultFindings = found.concat(state.vaultFindings).slice(0, 300);
+        document.getElementById('vault-queue-status').textContent = 'Scanned ' + targets.length + ' file(s) — ' + found.length + ' secret match(es) found.';
+        saveState(); renderAll();
+        toast('VaultWatch found ' + found.length + ' secret match(es).', found.length ? 'warn' : 'success');
+      }
+
+      /* ---------------- 2. NETSONAR (HOME IOT) ---------------- */
+      const ADMIN_PORTS = new Set([22, 23, 3389, 445, 139, 5900, 8080, 8443]);
+      const LEGACY_PORTS = new Set([21, 23, 69, 80, 161]);
+      const IOT_PORTS = {
+        554: 'RTSP Camera', 1883: 'MQTT IoT', 8883: 'MQTT-TLS', 1900: 'UPnP/SSDP',
+        5353: 'mDNS/Bonjour', 5683: 'CoAP IoT', 8123: 'Home Assistant', 8008: 'Chromecast/SmartTV',
+        8009: 'Cast Control', 9100: 'Network Printer', 5000: 'NAS/UPnP', 32400: 'Media Server', 6668: 'Smart Plug'
+      };
+
+      function parseNmapXml(xml) {
+        const doc = new DOMParser().parseFromString(xml, 'application/xml');
+        if (doc.querySelector('parsererror')) throw new Error('Invalid XML');
+        const out = [];
+        Array.from(doc.querySelectorAll('host')).forEach(function (h) {
+          const st = h.querySelector('status'); if (st && st.getAttribute('state') === 'down') return;
+          const addr = h.querySelector('address[addrtype="ipv4"]') || h.querySelector('address');
+          const ip = addr ? addr.getAttribute('addr') : 'Unknown';
+          const hn = h.querySelector('hostnames hostname'), os = h.querySelector('os osmatch'), ports = [];
+          Array.from(h.querySelectorAll('ports port')).forEach(function (p) {
+            const ps = p.querySelector('state'); if (!ps || ps.getAttribute('state') !== 'open') return;
+            const pid = parseInt(p.getAttribute('portid'), 10), svc = p.querySelector('service');
+            ports.push({ port: pid, proto: p.getAttribute('protocol') || 'tcp', service: svc ? (svc.getAttribute('name') || 'unknown') : 'unknown', isIot: !!IOT_PORTS[pid], iotLabel: IOT_PORTS[pid] || '', isRisky: ADMIN_PORTS.has(pid) || LEGACY_PORTS.has(pid) });
+          });
+          out.push({ ip: ip, hostname: hn ? hn.getAttribute('name') : '', os: os ? os.getAttribute('name') : 'Home Device', ports: ports });
+        });
+        return out;
+      }
+
+      function buildHostsFromPcap(parsedPkts) {
+        const map = {};
+        const localRe = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)/;
+        function ensure(ip) { if (!map[ip]) map[ip] = { ip: ip, hostname: '', os: 'Observed via PCAPdroid', ports: {} }; return map[ip]; }
+        function addPort(h, port, proto) {
+          if (port <= 0 || port >= 49152) return;
+          h.ports[port] = { port: port, proto: proto.toLowerCase(), service: IOT_PORTS[port] || (port === 80 ? 'http' : port === 443 ? 'https' : port === 53 ? 'dns' : port === 22 ? 'ssh' : port === 23 ? 'telnet' : 'port-' + port), isIot: !!IOT_PORTS[port], iotLabel: IOT_PORTS[port] || '', isRisky: ADMIN_PORTS.has(port) || LEGACY_PORTS.has(port) };
+        }
+        parsedPkts.forEach(function (p) {
+          if (localRe.test(p.dstIp)) { const h = ensure(p.dstIp); addPort(h, p.dstPort, p.proto); }
+          if (localRe.test(p.srcIp)) { const h = ensure(p.srcIp); if (p.srcPort < 10000 || IOT_PORTS[p.srcPort]) addPort(h, p.srcPort, p.proto); }
+        });
+        return Object.keys(map).map(function (ip) { return { ip: ip, hostname: map[ip].hostname, os: map[ip].os, ports: Object.values(map[ip].ports) }; });
+      }
+
+      function buildIsoTree(pts, d, maxD, rng) {
+        if (d >= maxD || pts.length <= 1) return { leaf: true, size: pts.length };
+        const f = Math.floor(rng() * pts[0].length);
+        let mn = Infinity, mx = -Infinity;
+        for (let i = 0; i < pts.length; i++) { if (pts[i][f] < mn) mn = pts[i][f]; if (pts[i][f] > mx) mx = pts[i][f]; }
+        if (mn === mx) return { leaf: true, size: pts.length };
+        const sp = mn + rng() * (mx - mn), l = [], r = [];
+        for (let i = 0; i < pts.length; i++) (pts[i][f] < sp ? l : r).push(pts[i]);
+        return { leaf: false, f: f, sp: sp, l: buildIsoTree(l, d + 1, maxD, rng), r: buildIsoTree(r, d + 1, maxD, rng) };
+      }
+      function isoPath(pt, node, d) {
+        if (node.leaf) { const n = node.size; return d + (n > 1 ? 2 * (Math.log(n - 1) + 0.5772156649) - (2 * (n - 1) / n) : 0); }
+        return pt[node.f] < node.sp ? isoPath(pt, node.l, d + 1) : isoPath(pt, node.r, d + 1);
+      }
+
+      function rankHosts(hosts) {
+        if (!hosts.length) return [];
+        const freq = {}; hosts.forEach(function (h) { h.ports.forEach(function (p) { freq[p.port] = (freq[p.port] || 0) + 1; }); });
+        const vecs = hosts.map(function (h) {
+          let adm = 0, leg = 0, iot = 0, rar = 0;
+          h.ports.forEach(function (p) { if (ADMIN_PORTS.has(p.port)) adm++; if (LEGACY_PORTS.has(p.port)) leg++; if (p.isIot) iot++; rar += 1 / (freq[p.port] || 1); });
+          return [h.ports.length, adm, leg, iot, rar];
+        });
+        let seed = 44219; function rng() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+        const n = vecs.length, maxD = Math.max(2, Math.ceil(Math.log2(Math.max(2, n)))), trees = [];
+        for (let t = 0; t < 40; t++) trees.push(buildIsoTree(vecs, 0, maxD, rng));
+        const cn = n > 1 ? 2 * (Math.log(n - 1) + 0.5772156649) - (2 * (n - 1) / n) : 1;
+
+        return hosts.map(function (h, i) {
+          const v = vecs[i]; let avg = 0;
+          for (let t = 0; t < 40; t++) avg += isoPath(v, trees[t], 0); avg /= 40;
+          const iso = n > 1 ? Math.pow(2, -(avg / Math.max(0.01, cn))) : 0.5;
+          const exp = Math.min(1, v[0] * 0.07 + v[1] * 0.18 + v[2] * 0.22 + v[3] * 0.16 + v[4] * 0.08);
+          const score = Math.round((iso * 0.45 + exp * 0.55) * 100);
+          const priority = score >= 72 ? 'Critical' : score >= 56 ? 'High' : score >= 40 ? 'Medium' : 'Low';
+          return Object.assign({}, h, { isIot: v[3] > 0 || /camera|plug|tv|thermostat|hub|echo|nest|ring|printer/i.test(h.hostname + ' ' + h.os), score: score, priority: priority });
+        }).sort(function (a, b) { return b.score - a.score; });
+      }
+
+      /* ---------------- 3. CODESHIELD ---------------- */
+      const CODE_RULES = [
+        { id: 'cs-eval', name: 'Dynamic Code Execution (eval/exec)', sev: 'High', re: /\b(?:eval|exec)\s*\(/g, rec: 'Avoid eval/exec on untrusted input.' },
+        { id: 'cs-xss', name: 'Unsafe DOM Injection (innerHTML)', sev: 'High', re: /(?:\.innerHTML\s*=|\.outerHTML\s*=|document\.write\s*\(|dangerouslySetInnerHTML)/g, rec: 'Use textContent or sanitize HTML.' },
+        { id: 'cs-cmd', name: 'Command Injection Risk (shell=True / system)', sev: 'Critical', re: /(?:shell\s*=\s*True|child_process\.exec\s*\(|os\.system\s*\(|\bsystem\s*\()/g, rec: 'Use parameterized argument arrays without shell interpolation.' },
+        { id: 'cs-sqli', name: 'SQL String Concatenation', sev: 'Critical', re: /(?:SELECT|INSERT|UPDATE|DELETE)\s+.{0,80}(?:\+\s*[a-zA-Z_]|%s|\$\{)/gi, rec: 'Use parameterized SQL prepared statements.' },
+        { id: 'cs-tls', name: 'TLS Verification Disabled', sev: 'High', re: /(?:verify\s*=\s*False|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0)/g, rec: 'Re-enable strict TLS certificate checks.' },
+        { id: 'cs-debug', name: 'Debug Mode Enabled', sev: 'Medium', re: /\b(?:DEBUG\s*=\s*True|debug\s*=\s*True)/g, rec: 'Disable debug mode in production.' },
+        { id: 'cs-hash', name: 'Weak Hash Algorithm (MD5 / SHA1)', sev: 'Medium', re: /(?:hashlib\.(?:md5|sha1)|createHash\(\s*['"](?:md5|sha1)['"]\s*\))/g, rec: 'Use SHA-256 or Argon2/bcrypt.' },
+        { id: 'cpp-buf', name: 'C/C++ Unsafe Buffer Function (strcpy/gets/sprintf)', sev: 'Critical', re: /\b(?:strcpy|strcat|gets|sprintf|vsprintf)\s*\(/g, rec: 'Use bounded strncpy/snprintf/std::string.' },
+        { id: 'cpp-fmt', name: 'C/C++ Format String Risk', sev: 'High', re: /\b(?:printf|fprintf|syslog)\s*\(\s*[a-zA-Z_][a-zA-Z0-9_]*\s*\)/g, rec: 'Pass a constant format string literal.' }
+      ];
+
+      function runCodeShield(extraTargets) {
+        const paste = document.getElementById('code-paste').value.trim();
+        const targets = (extraTargets || state.codeQueue).slice();
+        if (paste) targets.push({ name: 'pasted-source.code', content: paste });
+        if (!targets.length) { toast('Select source files or paste code first.', 'warn'); return; }
+        const found = [];
+        targets.forEach(function (t) {
+          const lines = String(t.content || '').split(/\r?\n/);
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i]; if (!line || line.length > 2000) continue;
+            CODE_RULES.forEach(function (r) {
+              r.re.lastIndex = 0;
+              if (r.re.test(line)) {
+                found.push({ id: uid(), module: 'CodeShield', ruleId: r.id, title: r.name, severity: r.sev, location: t.name + ':' + (i + 1), evidence: line.trim().slice(0, 140), entropy: 0, remediation: r.rec, status: 'Open', ts: new Date().toISOString() });
+              }
+            });
+          }
+        });
+        state.codeFindings = found.concat(state.codeFindings).slice(0, 300);
+        saveState(); renderAll();
+        toast('CodeShield found ' + found.length + ' code issue(s).', found.length ? 'warn' : 'success');
+      }
+
+      /* ---------------- 4. GHOSTTRACE ---------------- */
+      function decodeL1(bytes) { let s = ''; const n = Math.min(bytes.length, 240000); for (let i = 0; i < n; i++) s += String.fromCharCode(bytes[i]); return s; }
+      function parseTextMeta(text) {
+        const meta = {};
+        const au = /<meta[^>]+name=["']author["'][^>]+content=["']([^"']+)["']/i.exec(text);
+        if (au) meta.Author = au[1].trim();
+        const gn = /<meta[^>]+name=["']generator["'][^>]+content=["']([^"']+)["']/i.exec(text);
+        if (gn) meta.Software = gn[1].trim();
+        const pm = text.match(/[A-Za-z]:\\Users\\[^\s"'<>]{2,80}|\/Users\/[^\s"'<>]{2,80}/g);
+        if (pm && pm.length) meta.EmbeddedPaths = Array.from(new Set(pm)).slice(0, 3).join(', ');
+        return meta;
+      }
+      function parsePdfMeta(bytes) {
+        const meta = {};
+        const txt = decodeL1(bytes.subarray(0, 140000)) + '\n' + (bytes.length > 140000 ? decodeL1(bytes.subarray(Math.max(0, bytes.length - 140000))) : '');
+        ['Author', 'Creator', 'Producer', 'Title'].forEach(function (k) {
+          const m = new RegExp('/' + k + '\\s*\\(([^)]{1,180})\\)').exec(txt);
+          if (m && m[1].trim()) meta[k] = m[1].replace(/\\\\/g, '\\').trim();
+        });
+        const pm = txt.match(/[A-Za-z]:\\Users\\[^\s\)><"]{2,80}|\/Users\/[^\s\)><"]{2,80}/g);
+        if (pm && pm.length) meta.EmbeddedPaths = Array.from(new Set(pm)).slice(0, 3).join(', ');
+        return meta;
+      }
+      function parseJpegMeta(bytes) {
+        const meta = {};
+        if (bytes.length < 12 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) return meta;
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let off = 2;
+        while (off + 4 < bytes.length) {
+          if (bytes[off] !== 0xFF) break;
+          const mk = bytes[off + 1], sz = view.getUint16(off + 2, false);
+          if (mk === 0xE1 && off + 10 < bytes.length && String.fromCharCode(bytes[off + 4], bytes[off + 5], bytes[off + 6], bytes[off + 7]) === 'Exif') {
+            const tiff = off + 10, le = bytes[tiff] === 0x49 && bytes[tiff + 1] === 0x49;
+            const ifd = tiff + view.getUint32(tiff + 4, le);
+            if (ifd + 2 < bytes.length) {
+              const cnt = view.getUint16(ifd, le);
+              const tags = { 0x010F: 'CameraMake', 0x0110: 'CameraModel', 0x0131: 'Software', 0x013B: 'Artist', 0x8825: 'GPS' };
+              for (let i = 0; i < cnt; i++) {
+                const e = ifd + 2 + i * 12; if (e + 12 > bytes.length) break;
+                const tag = view.getUint16(e, le); if (!tags[tag]) continue;
+                if (tag === 0x8825) { meta.GPSData = 'EXIF GPS IFD Present'; continue; }
+                const tp = view.getUint16(e + 2, le), ln = view.getUint32(e + 4, le);
+                if (tp === 2 && ln > 0 && ln < 180) {
+                  const vo = ln <= 4 ? e + 8 : tiff + view.getUint32(e + 8, le);
+                  if (vo + ln <= bytes.length) { let s = ''; for (let j = 0; j < ln - 1; j++) s += String.fromCharCode(bytes[vo + j]); if (s.trim()) meta[tags[tag]] = s.trim(); }
+                }
+              }
+            }
+            break;
+          }
+          if (sz < 2) break; off += 2 + sz;
+        }
+        return meta;
+      }
+      function analyzeImageStego(file) {
+        return new Promise(function (resolve) {
+          const url = URL.createObjectURL(file), img = new Image();
+          img.onload = function () {
+            try {
+              const c = document.createElement('canvas'), w = Math.min(img.width || 1, 256), h = Math.min(img.height || 1, 256);
+              c.width = w; c.height = h; const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+              const data = ctx.getImageData(0, 0, w, h).data; let ones = 0, tot = 0;
+              for (let i = 0; i < data.length; i += 4) { ones += (data[i] & 1) + (data[i + 1] & 1) + (data[i + 2] & 1); tot += 3; }
+              const r = tot ? ones / tot : 0.5; URL.revokeObjectURL(url);
+              resolve({ ratio: (r * 100).toFixed(2) + '%', flag: Math.abs(r - 0.5) < 0.008 ? 'Elevated LSB Noise' : 'Normal' });
+            } catch (e) { URL.revokeObjectURL(url); resolve(null); }
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+          img.src = url;
+        });
+      }
+      async function parseOfficeMeta(bytes) {
+        const meta = {}, view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let off = 0;
+        while (off + 30 < bytes.length) {
+          if (view.getUint32(off, true) !== 0x04034b50) break;
+          const m = view.getUint16(off + 8, true), cs = view.getUint32(off + 18, true), nl = view.getUint16(off + 26, true), el = view.getUint16(off + 28, true);
+          const name = decodeL1(bytes.subarray(off + 30, off + 30 + nl)), ds = off + 30 + nl + el;
+          if (cs === 0 || ds + cs > bytes.length) break;
+          if (name === 'docProps/core.xml' || name === 'docProps/app.xml') {
+            try {
+              const sl = bytes.subarray(ds, ds + cs); let xml = '';
+              if (m === 0) xml = new TextDecoder().decode(sl);
+              else if (m === 8 && typeof DecompressionStream !== 'undefined') {
+                const st = new DecompressionStream('deflate-raw'), w = st.writable.getWriter(); w.write(sl); w.close();
+                xml = new TextDecoder().decode(await new Response(st.readable).arrayBuffer());
+              }
+              [['Author', /<dc:creator[^>]*>([^<]+)<\/dc:creator>/i], ['LastModifiedBy', /<cp:lastModifiedBy[^>]*>([^<]+)<\/cp:lastModifiedBy>/i], ['Company', /<Company[^>]*>([^<]+)<\/Company>/i]].forEach(function (p) {
+                const r = p[1].exec(xml); if (r && r[1].trim()) meta[p[0]] = r[1].trim();
+              });
+            } catch (e) {}
+          }
+          off = ds + cs;
+        }
+        return meta;
+      }
+
+      /* ---------------- 5. PACKETPULSE ---------------- */
+      function analyzePcapForPacketPulse(parsedObj, fileName) {
+        const alerts = [], talkMap = {}, flowTimes = {}, seen = new Set();
+        parsedObj.packets.forEach(function (p) {
+          const flow = p.srcIp + ' → ' + p.dstIp + (p.dstPort ? ':' + p.dstPort : '');
+          talkMap[flow] = (talkMap[flow] || 0) + 1;
+          if (!flowTimes[flow]) flowTimes[flow] = [];
+          flowTimes[flow].push(p.ts || 0);
+          const pl = p.payload || '';
+          if (/Authorization:\s*(?:Basic|Bearer)\s+/i.test(pl) && p.dstPort !== 443) {
+            const k = 'auth_' + flow; if (!seen.has(k)) { seen.add(k); alerts.push({ sev: 'Critical', ind: 'Cleartext HTTP Auth Header', target: flow, detail: pl.slice(0, 110) }); }
+          }
+          if (/(?:GET|POST)\s+[^\s]*(?:password|token|api_key|secret)=/i.test(pl)) {
+            const k = 'q_' + flow; if (!seen.has(k)) { seen.add(k); alerts.push({ sev: 'High', ind: 'Sensitive Parameter in Cleartext URL', target: flow, detail: pl.slice(0, 110) }); }
+          }
+          const riskyPort = [23, 21, 554, 1883].indexOf(p.dstPort) !== -1 ? p.dstPort : ([23, 21, 554, 1883].indexOf(p.srcPort) !== -1 ? p.srcPort : 0);
+          if (riskyPort) {
+            const label = riskyPort === 23 ? 'Telnet' : riskyPort === 21 ? 'FTP' : riskyPort === 554 ? 'Unencrypted RTSP Camera Stream' : 'Unencrypted MQTT IoT';
+            const k = 'port_' + riskyPort + '_' + p.dstIp + '_' + p.srcIp;
+            if (!seen.has(k)) { seen.add(k); alerts.push({ sev: riskyPort === 23 ? 'High' : 'Medium', ind: label + ' (' + riskyPort + ')', target: flow, detail: 'Cleartext protocol observed in PCAPdroid capture' }); }
+          }
+        });
+        Object.keys(flowTimes).forEach(function (fl) {
+          const ts = flowTimes[fl];
+          if (ts.length >= 6) {
+            const diffs = [];
+            for (let i = 1; i < ts.length; i++) { const d = ts[i] - ts[i - 1]; if (d > 0.05) diffs.push(d); }
+            if (diffs.length >= 5) {
+              const mean = diffs.reduce(function (a, b) { return a + b; }, 0) / diffs.length;
+              const variance = diffs.reduce(function (a, b) { return a + Math.pow(b - mean, 2); }, 0) / diffs.length;
+              const cv = mean > 0 ? Math.sqrt(variance) / mean : 1;
+              if (cv < 0.25) {
+                alerts.push({ sev: 'High', ind: 'Periodic Beaconing Pattern', target: fl, detail: ts.length + ' intervals (~' + mean.toFixed(1) + 's avg, low jitter CV=' + cv.toFixed(2) + ')' });
+              }
+            }
+          }
+        });
+        const talkers = Object.keys(talkMap).map(function (k) { return { host: k, count: talkMap[k] }; }).sort(function (a, b) { return b.count - a.count; });
+        return { alerts: alerts.slice(0, 120), talkers: talkers.slice(0, 30), summary: 'Dissected ' + fileName + ': ' + parsedObj.totalRaw + ' raw frames (' + parsedObj.packets.length + ' IPv4 packets) · ' + alerts.length + ' alerts.' };
+      }
+
+      function analyzeTrafficCsv(text) {
+        const lines = text.split(/\r?\n/).filter(Boolean), alerts = [], talkMap = {};
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+          if (cols.length < 6) continue;
+          const key = cols[2] + ' → ' + cols[3]; talkMap[key] = (talkMap[key] || 0) + 1;
+          const proto = cols[4], info = cols.slice(6).join(' ');
+          if (/^(TELNET|FTP|HTTP|SNMP|MQTT|RTSP)$/i.test(proto)) alerts.push({ sev: proto === 'TELNET' ? 'High' : 'Medium', ind: 'Cleartext Protocol (' + proto + ')', target: key, detail: info.slice(0, 110) });
+        }
+        const talkers = Object.keys(talkMap).map(function (k) { return { host: k, count: talkMap[k] }; }).sort(function (a, b) { return b.count - a.count; });
+        return { alerts: alerts.slice(0, 100), talkers: talkers.slice(0, 30), summary: 'Parsed Traffic CSV: ' + Math.max(0, lines.length - 1) + ' rows.' };
+      }
+
+
+      /* ---------------- 5B. THREATLENS ---------------- */
+      function defangVal(v) {
+        return String(v || '').replace(/^http/i, 'hxxp').replace(/\./g, '[.]');
+      }
+
+      function extractIocs(text, doDefang) {
+        const items = [];
+        const add = function (type, val, sev) {
+          const disp = doDefang && (type === 'IPv4' || type === 'URL' || type === 'Domain') ? defangVal(val) : val;
+          if (!items.some(function (x) { return x.type === type && x.value === disp; })) {
+            items.push({ id: uid(), type: type, value: disp, raw: val, severity: sev });
+          }
+        };
+        const urls = text.match(/https?:\/\/[^\s"'<>]+/gi) || [];
+        urls.forEach(function (u) { add('URL', u, 'High'); });
+        const ips = text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || [];
+        ips.forEach(function (ip) { if (ip.split('.').every(function (n) { return parseInt(n, 10) <= 255; })) add('IPv4', ip, 'Medium'); });
+        const cves = text.match(/\bCVE-\d{4}-\d{4,7}\b/gi) || [];
+        cves.forEach(function (c) { add('CVE', c.toUpperCase(), 'High'); });
+        const sha256 = text.match(/\b[a-fA-F0-9]{64}\b/g) || [];
+        sha256.forEach(function (h) { add('SHA-256', h.toLowerCase(), 'Medium'); });
+        const md5 = text.match(/\b[a-fA-F0-9]{32}\b/g) || [];
+        md5.forEach(function (h) { add('MD5', h.toLowerCase(), 'Low'); });
+        return items.slice(0, 120);
+      }
+
+      const ML_DANGEROUS_PATTERNS = [
+        { pat: /(?:posix|os|nt)[\s\x00-\x1f\.]*(?:system|popen|execv|spawn)/i, name: 'OS Command Execution in Pickle/Model', sev: 'Critical' },
+        { pat: /subprocess[\s\x00-\x1f\.]*(?:Popen|call|run|check_output)/i, name: 'Subprocess Invocation in Model', sev: 'Critical' },
+        { pat: /(?:builtins|__builtin__)[\s\x00-\x1f\.]*(?:eval|exec|__import__)/i, name: 'Dynamic eval/exec/__import__ in Model', sev: 'Critical' },
+        { pat: /__reduce__|__reduce_ex__/i, name: 'Custom __reduce__ Deserialization Hook', sev: 'High' },
+        { pat: /webbrowser[\s\x00-\x1f\.]*open|urllib\.request|socket\.socket/i, name: 'Network / External Call in Model', sev: 'High' }
+      ];
+
+      function scanModelBytes(fileName, bytes) {
+        const txt = decodeL1(bytes.subarray(0, 500000));
+        const findings = [];
+        ML_DANGEROUS_PATTERNS.forEach(function (rule) {
+          const m = rule.pat.exec(txt);
+          if (m) {
+            findings.push({
+              id: uid(), module: 'ThreatLens', ruleId: 'ml-serialization', title: rule.name, severity: rule.sev,
+              location: fileName, evidence: 'Matched unsafe serialization token: ' + m[0].replace(/[^\x20-\x7e]/g, ' ').trim(),
+              entropy: 0, remediation: 'Do not load untrusted pickle-based models; convert to SafeTensors or verify provenance.',
+              status: 'Open', ts: new Date().toISOString()
+            });
+          }
+        });
+        return findings;
+      }
+
+      function generateLookalikeDomains(domain) {
+        const clean = String(domain || '').trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+        const parts = clean.split('.');
+        if (parts.length < 2) return [];
+        const tld = parts.pop(), base = parts.join('.');
+        const set = new Set();
+        const homoglyphs = { o: '0', l: '1', i: '1', e: '3', a: '4', s: '5', m: 'rn' };
+        for (let i = 0; i < base.length; i++) {
+          if (base.length > 3) set.add(base.slice(0, i) + base.slice(i + 1) + '.' + tld);
+          if (i < base.length - 1 && base[i] !== base[i + 1]) set.add(base.slice(0, i) + base[i + 1] + base[i] + base.slice(i + 2) + '.' + tld);
+          if (homoglyphs[base[i]]) set.add(base.slice(0, i) + homoglyphs[base[i]] + base.slice(i + 1) + '.' + tld);
+        }
+        ['net', 'co', 'io', 'org', 'com'].forEach(function (alt) { if (alt !== tld) set.add(base + '.' + alt); });
+        set.add(base + '-login.' + tld);
+        set.add(base + '-support.' + tld);
+        set.delete(clean);
+        return Array.from(set).slice(0, 18);
+      }
+
+      function generateStrongPassphrase() {
+        const words = ['cobalt', 'anchor', 'beacon', 'harbor', 'quartz', 'summit', 'cipher', 'falcon', 'vector', 'shield', 'timber', 'glacier', 'copper', 'signal', 'meadow', 'vertex'];
+        const buf = new Uint32Array(5);
+        crypto.getRandomValues(buf);
+        const picked = [0, 1, 2, 3].map(function (i) { return words[buf[i] % words.length]; });
+        const num = (buf[4] % 900) + 100;
+        return picked.join('-') + '-' + num;
+      }
+
+      function renderThreatLens() {
+        document.getElementById('badge-threat').textContent = String(state.iocItems.length + state.mlFindings.length);
+        const iocBox = document.getElementById('ioc-results-box');
+        iocBox.innerHTML = state.iocItems.length ? '<div class="table-wrap"><table><thead><tr><th>Type</th><th>Severity</th><th>Indicator</th></tr></thead><tbody>' +
+          state.iocItems.map(function (x) { return '<tr><td><span class="badge badge-slate">' + esc(x.type) + '</span></td><td>' + sevBadge(x.severity) + '</td><td class="mono">' + esc(x.value) + '</td></tr>'; }).join('') +
+          '</tbody></table></div>' : '<div style="font-size:0.79rem;color:var(--text-muted);">No IOCs extracted yet.</div>';
+
+        const mlBox = document.getElementById('ml-results-box');
+        mlBox.innerHTML = state.mlFindings.length ? state.mlFindings.map(function (f) {
+          return '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.8rem;">' + sevBadge(f.severity) + ' <strong>' + esc(f.title) + '</strong><div class="mono" style="color:var(--text-secondary);margin-top:2px;">' + esc(f.location) + ' — ' + esc(f.evidence) + '</div></div>';
+        }).join('') : '<div style="font-size:0.81rem;color:var(--text-secondary);">Upload a local ML model file (.pkl/.pt/.pth/.joblib) to inspect for unsafe serialization opcodes.</div>';
+      }
+
+      /* ---------------- EXAMPLE DRILL (OBFUSCATED GENERIC DEMO ONLY) ---------------- */
+      function runExampleDrill() {
+        runVaultWatch([{ name: 'sample-config.env', content: 'CLOUD_ACCESS_KEY=AKIA0000000000000000\nREPO_TOKEN=ghp_000000000000000000000000000000000000\nDEVICE_API_SECRET="9xK2mP7qR4vW1nL8bC3y"' }]);
+        state.vaultFindings.slice(0, 3).forEach(addCase);
+
+        const iotXml = `<?xml version="1.0"?><nmaprun>
+          <host><status state="up"/><address addr="192.0.2.1" addrtype="ipv4"/><hostnames><hostname name="gateway-01.local"/></hostnames><os><osmatch name="Network Gateway"/></os><ports><port protocol="tcp" portid="53"><state state="open"/><service name="domain"/></port><port protocol="tcp" portid="80"><state state="open"/><service name="http"/></port><port protocol="tcp" portid="443"><state state="open"/><service name="https"/></port><port protocol="udp" portid="1900"><state state="open"/><service name="upnp"/></port></ports></host>
+          <host><status state="up"/><address addr="192.0.2.10" addrtype="ipv4"/><hostnames><hostname name="iot-camera-01.local"/></hostnames><os><osmatch name="Generic IP Camera"/></os><ports><port protocol="tcp" portid="23"><state state="open"/><service name="telnet"/></port><port protocol="tcp" portid="80"><state state="open"/><service name="http"/></port><port protocol="tcp" portid="554"><state state="open"/><service name="rtsp"/></port></ports></host>
+          <host><status state="up"/><address addr="192.0.2.20" addrtype="ipv4"/><hostnames><hostname name="smart-tv-01.local"/></hostnames><os><osmatch name="Generic Smart Display"/></os><ports><port protocol="tcp" portid="8008"><state state="open"/><service name="http"/></port><port protocol="tcp" portid="8009"><state state="open"/><service name="cast"/></port><port protocol="udp" portid="5353"><state state="open"/><service name="mdns"/></port></ports></host>
+          <host><status state="up"/><address addr="192.0.2.30" addrtype="ipv4"/><hostnames><hostname name="iot-plug-hub.local"/></hostnames><os><osmatch name="Generic IoT Controller"/></os><ports><port protocol="tcp" portid="1883"><state state="open"/><service name="mqtt"/></port><port protocol="tcp" portid="6668"><state state="open"/><service name="smartplug"/></port></ports></host>
+          <host><status state="up"/><address addr="192.0.2.40" addrtype="ipv4"/><hostnames><hostname name="home-hub-01.local"/></hostnames><os><osmatch name="Generic Automation Hub"/></os><ports><port protocol="tcp" portid="22"><state state="open"/><service name="ssh"/></port><port protocol="tcp" portid="8123"><state state="open"/><service name="homehub"/></port><port protocol="tcp" portid="1883"><state state="open"/><service name="mqtt"/></port></ports></host>
+          <host><status state="up"/><address addr="192.0.2.50" addrtype="ipv4"/><hostnames><hostname name="local-storage-01.local"/></hostnames><os><osmatch name="Generic Network Storage"/></os><ports><port protocol="tcp" portid="21"><state state="open"/><service name="ftp"/></port><port protocol="tcp" portid="445"><state state="open"/><service name="microsoft-ds"/></port><port protocol="tcp" portid="5000"><state state="open"/><service name="upnp"/></port></ports></host>
+        </nmaprun>`;
+        state.hosts = rankHosts(parseNmapXml(iotXml));
+        state.selectedHostIp = state.hosts[0].ip;
+
+        runCodeShield([{ name: 'sample-service.py', content: 'DEBUG = True\nsubprocess.run("ping -c 1 " + target, shell=True)\nrequests.get("https://device.local/api", verify=False)' }]);
+        state.codeFindings.slice(0, 3).forEach(addCase);
+
+        state.ghostFiles = [
+          { id: uid(), file: 'sample_photo_01.jpg', fmt: 'JPG', meta: { CameraMake: 'Generic Mobile', CameraModel: 'Device Model X', GPSData: 'EXIF GPS IFD Present' }, risk: 'High', flags: ['GPS Location'] },
+          { id: uid(), file: 'sample_doc_01.pdf', fmt: 'PDF', meta: { Author: 'user_01', EmbeddedPaths: 'C:\\Users\\user_01\\Documents\\Sample.docx' }, risk: 'High', flags: ['Internal Path', 'Username / Author'] }
+        ];
+
+        state.pktAlerts = [
+          { sev: 'High', ind: 'Telnet (23) Cleartext Management', target: '192.0.2.105 → 192.0.2.10:23', detail: 'Example flow to iot-camera-01.local' },
+          { sev: 'Medium', ind: 'Unencrypted RTSP Camera Stream (554)', target: '192.0.2.10 → 192.0.2.105:554', detail: 'Example unencrypted video stream' },
+          { sev: 'Medium', ind: 'Unencrypted MQTT IoT (1883)', target: '192.0.2.30 → 192.0.2.40:1883', detail: 'Example iot-plug-hub.local telemetry without TLS' }
+        ];
+        state.pktTalkers = [
+          { host: '192.0.2.10 → 192.0.2.105:554', count: 142 },
+          { host: '192.0.2.30 → 192.0.2.40:1883', count: 48 },
+          { host: '192.0.2.105 → 192.0.2.10:23', count: 12 }
+        ];
+        document.getElementById('pkt-stats').textContent = 'Example Only: Loaded generic obfuscated Home IoT traffic summary.';
+
+        // 6. ThreatLens example (IOCs + unsafe ML model scan)
+        state.iocItems = extractIocs('Alert: Host 192.0.2.10 contacted http://malicious-example.invalid/dropper referencing CVE-2025-0001 hash e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', true);
+        state.mlFindings = scanModelBytes('sample-model-unsafe.pkl', new TextEncoder().encode('cos\nsystem\n(S"id"\ntR.__reduce__'));
+
+        // 7. ShieldGrid sample progress (verify 4 controls, mark 4 demo ATT&CK tiles)
+        state.postureChecked = { c2: true, c5: true, c10: true, c11: true };
+        state.attackCoverage = { T1552: 'partial', T1046: 'covered', T1190: 'partial', T1498: 'gap' };
+
+        // SEND EVERYTHING FROM ALL 7 MODULES TO CASEBOOK so the Example Report is complete!
+        state.hosts.filter(function (h) { return h.score >= 56; }).forEach(function (h) {
+          addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-risk', title: 'High-Risk Home IoT Device (' + h.score + '/100)', severity: h.priority, location: h.ip + (h.hostname ? ' (' + h.hostname + ')' : ''), evidence: 'Open ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Isolate on IoT VLAN, disable Telnet/UPnP, and update firmware.', status: 'Open', ts: new Date().toISOString() });
+        });
+        state.ghostFiles.forEach(function (g) {
+          const ev = Object.keys(g.meta || {}).map(function (k) { return k + '=' + g.meta[k]; }).join('; ');
+          addCase({ id: uid(), module: 'GhostTrace', ruleId: 'metadata-leak', title: 'Metadata Leak (' + g.flags.join(', ') + ')', severity: g.risk, location: g.file, evidence: ev.slice(0, 160), entropy: 0, remediation: 'Strip metadata and EXIF/GPS before sharing.', status: 'Open', ts: new Date().toISOString() });
+        });
+        state.pktAlerts.forEach(function (a) {
+          addCase({ id: uid(), module: 'PacketPulse', ruleId: 'traffic', title: a.ind, severity: a.sev, location: a.target, evidence: a.detail, entropy: 0, remediation: 'Enforce TLS/HTTPS and disable cleartext IoT protocols.', status: 'Open', ts: new Date().toISOString() });
+        });
+        state.iocItems.slice(0, 3).forEach(function (i) {
+          addCase({ id: uid(), module: 'ThreatLens', ruleId: 'ioc', title: 'Extracted IOC (' + i.type + ')', severity: i.severity, location: 'sample-ioc-report.txt', evidence: i.value, entropy: 0, remediation: 'Block indicator on router/DNS filter and review local logs.', status: 'Open', ts: new Date().toISOString() });
+        });
+        state.mlFindings.forEach(addCase);
+        POSTURE_CONTROLS.filter(function (c) { return !state.postureChecked[c.id] && (c.severity === 'Critical' || c.severity === 'High'); }).slice(0, 2).forEach(function (g) {
+          addCase({ id: uid(), module: 'ShieldGrid', ruleId: g.id, title: 'Unverified Control: ' + g.title, severity: g.severity, location: g.domain, evidence: g.desc, entropy: 0, remediation: 'Implement and verify control in ShieldGrid.', status: 'Open', ts: new Date().toISOString() });
+        });
+
+        saveState(); renderAll();
+        toast('Example Drill loaded — all module findings sent to CaseBook (' + state.cases.length + ' total alerts).', 'success');
+      }
+
+      /* ---------------- PDF PRINT & EXPORTS ---------------- */
+      function exportPdfReport() {
+        const rows = state.cases.map(function (c) {
+          return '<tr><td>' + esc(c.severity) + '</td><td>' + esc(c.module) + '</td><td><strong>' + esc(c.title) + '</strong><br>' + esc(c.remediation) + '</td><td>' + esc(c.location) + '</td><td>' + esc(c.evidence) + '</td><td>' + esc(c.status) + '</td></tr>';
+        }).join('') || '<tr><td colspan="6">No findings logged in CaseBook.</td></tr>';
+        const hostRows = state.hosts.map(function (h) {
+          return '<tr><td>' + esc(h.ip) + '</td><td>' + esc(h.hostname || h.os) + '</td><td>' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', ') + '</td><td>' + h.score + '/100 (' + esc(h.priority) + ')</td></tr>';
+        }).join('') || '<tr><td colspan="4">No Home IoT devices mapped.</td></tr>';
+
+        const attackRows = [];
+        ATTACK_MATRIX.forEach(function (col) {
+          col.items.forEach(function (t) {
+            const st = state.attackCoverage[t.id] || 'unmapped';
+            const label = st === 'covered' ? 'Covered' : st === 'partial' ? 'Partial' : st === 'gap' ? 'Gap' : 'Unmapped';
+            attackRows.push('<tr><td>' + esc(col.tactic) + '</td><td>' + esc(t.id) + '</td><td>' + esc(t.name) + '</td><td><strong>' + label + '</strong></td></tr>');
+          });
+        });
+        document.getElementById('print-report-sheet').innerHTML =
+          '<h1>CobaltVane — Blue Team Assessment Report</h1>' +
+          '<div class="pr-meta">Generated: ' + esc(new Date().toLocaleString()) + ' | Total Alerts: ' + state.cases.length + ' | Mapped Devices: ' + state.hosts.length + '</div>' +
+          '<h2>CaseBook Findings</h2><table><thead><tr><th>Severity</th><th>Module</th><th>Finding &amp; Remediation</th><th>Asset / File</th><th>Evidence</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<h2>Home IoT Device Inventory (NetSonar)</h2><table><thead><tr><th>IP</th><th>Device</th><th>Open Ports</th><th>Risk Score</th></tr></thead><tbody>' + hostRows + '</tbody></table>' +
+          '<h2>ATT&amp;CK Coverage Matrix (ShieldGrid)</h2><table><thead><tr><th>Tactic</th><th>Technique ID</th><th>Technique</th><th>Defense Status</th></tr></thead><tbody>' + attackRows.join('') + '</tbody></table>';
+        window.print();
+      }
+
+      function downloadFile(name, content, mime) {
+        const b = new Blob([content], { type: mime }), u = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = u; a.download = name; document.body.appendChild(a); a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(u); }, 200);
+      }
+
+      /* ---------------- RENDERERS ---------------- */
+      function switchTab(id) {
+        state.activeTab = id;
+        document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === id); });
+        document.querySelectorAll('.view-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'view-' + id); });
+        window.scrollTo(0, 0);
+      }
+
+      function renderBridge() {
+        const tot = state.cases.length;
+        const open = state.cases.filter(function (c) { return c.status === 'Open' || c.status === 'Investigating'; }).length;
+        const mit = state.cases.filter(function (c) { return c.status === 'Mitigated'; }).length;
+        const hi = state.cases.filter(function (c) { return c.severity === 'Critical' || c.severity === 'High'; }).length;
+        const iotCnt = state.hosts.filter(function (h) { return h.isIot; }).length;
+        const riskyCnt = state.hosts.filter(function (h) { return h.score >= 56; }).length;
+        const chk = POSTURE_CONTROLS.filter(function (c) { return !!state.postureChecked[c.id]; }).length;
+        const pct = Math.round((chk / POSTURE_CONTROLS.length) * 100);
+
+        document.getElementById('kpi-total').textContent = String(tot);
+        document.getElementById('kpi-open-meta').textContent = open + ' open · ' + mit + ' mitigated';
+        document.getElementById('kpi-high').textContent = String(hi);
+        document.getElementById('kpi-assets').textContent = String(state.hosts.length);
+        document.getElementById('kpi-iot-meta').textContent = iotCnt + ' smart IoT · ' + riskyCnt + ' risky';
+        document.getElementById('kpi-posture').textContent = pct + '%';
+        document.getElementById('kpi-posture-meta').textContent = chk + ' / ' + POSTURE_CONTROLS.length + ' verified';
+
+        document.getElementById('badge-vault').textContent = String(state.vaultFindings.length);
+        document.getElementById('badge-net').textContent = String(state.hosts.length);
+        document.getElementById('badge-code').textContent = String(state.codeFindings.length);
+        document.getElementById('badge-ghost').textContent = String(state.ghostFiles.length);
+        document.getElementById('badge-pkt').textContent = String(state.pktAlerts.length);
+        document.getElementById('badge-posture').textContent = pct + '%';
+        document.getElementById('badge-cases').textContent = String(tot);
+
+        const counts = { Critical: 0, High: 0, Medium: 0, Low: 0, Info: 0 };
+        state.cases.forEach(function (c) { if (counts[c.severity] !== undefined) counts[c.severity]++; });
+        const denom = Math.max(1, tot);
+        const meta = {
+          Critical: ['▲ Critical', 'var(--crit)'],
+          High: ['◆ High', 'var(--high)'],
+          Medium: ['● Medium', 'var(--med)'],
+          Low: ['■ Low', 'var(--accent)'],
+          Info: ['○ Info', 'var(--text-muted)']
+        };
+        document.getElementById('severity-chart').innerHTML = Object.keys(counts).map(function (k) {
+          const p = tot ? Math.round((counts[k] / denom) * 100) : 0;
+          return '<div style="margin-bottom:9px;"><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:3px;"><strong>' + meta[k][0] + '</strong><span style="color:var(--text-secondary)">' + counts[k] + ' (' + p + '%)</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:' + p + '%;background:' + meta[k][1] + '"></div></div></div>';
+        }).join('');
+      }
+
+      function renderVault() {
+        document.getElementById('vault-count-badge').textContent = state.vaultFindings.length + ' matches';
+        document.getElementById('vault-tbody').innerHTML = state.vaultFindings.length ? state.vaultFindings.map(function (c) {
+          return '<tr><td>' + sevBadge(c.severity) + '</td><td><strong>' + esc(c.title) + '</strong></td><td class="mono">' + esc(c.location) + '</td><td class="mono" style="color:var(--high);font-weight:600">' + esc(c.evidence) + '</td><td class="mono">' + (c.entropy ? c.entropy.toFixed(2) : '—') + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="empty-state">Tap "Scan Phone Storage" or run a scan to view detected secrets.</td></tr>';
+      }
+
+      function renderNetSonar() {
+        const q = (document.getElementById('net-search').value || '').trim().toLowerCase();
+        const list = state.hosts.filter(function (h) {
+          if (q && (h.ip + ' ' + h.hostname + ' ' + h.os + ' ' + h.ports.map(function (p) { return p.port + ' ' + p.service + ' ' + p.iotLabel; }).join(' ')).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        document.getElementById('net-summary-badge').textContent = list.length + ' of ' + state.hosts.length + ' devices';
+
+        const topo = document.getElementById('net-topo-container');
+        const isDark = state.theme === 'dark';
+        const svgBg = isDark ? '#101b2e' : '#ffffff';
+        const svgText = isDark ? '#f8fafc' : '#0f172a';
+        const svgSub = isDark ? '#94a3b8' : '#475569';
+        const colBlue = isDark ? '#56b4e9' : '#0072b2';
+        const colIot = isDark ? '#e096c3' : '#8e3b72';
+        const colCrit = isDark ? '#ff7a52' : '#c44600';
+
+        if (!state.hosts.length) {
+          topo.innerHTML = '<div class="empty-state">Upload an Nmap XML or PCAPdroid .pcap file to map your Home IoT network.</div>';
+        } else {
+          const core = state.hosts.filter(function (h) { return !h.isIot; });
+          const iot = state.hosts.filter(function (h) { return h.isIot; });
+          let svg = '<svg viewBox="0 0 820 220" width="100%" style="max-height:225px;display:block;">';
+          svg += '<rect x="10" y="10" width="380" height="200" rx="10" fill="none" stroke="' + colBlue + '" stroke-width="1.5"/>';
+          svg += '<text x="24" y="30" fill="' + colBlue + '" font-size="11" font-weight="700">■ CORE HOME DEVICES (' + core.length + ')</text>';
+          svg += '<rect x="410" y="10" width="400" height="200" rx="10" fill="none" stroke="' + colIot + '" stroke-width="1.5" stroke-dasharray="6 3"/>';
+          svg += '<text x="424" y="30" fill="' + colIot + '" font-size="11" font-weight="700">◆ SMART HOME IoT ZONE (' + iot.length + ')</text>';
+          svg += '<line x1="390" y1="110" x2="410" y2="110" stroke="' + colCrit + '" stroke-width="3" stroke-dasharray="4 2"/>';
+          function draw(arr, sx, bw, isIot) {
+            const cols = Math.max(1, Math.min(3, arr.length));
+            arr.slice(0, 9).forEach(function (n, i) {
+              const c = i % cols, r = Math.floor(i / cols);
+              const cx = sx + (c + 0.5) * (bw / cols), cy = 74 + r * 64;
+              const st = n.score >= 56 ? colCrit : (isIot ? colIot : colBlue);
+              const dash = isIot ? ' stroke-dasharray="4 2"' : '';
+              const fl = n.ip === state.selectedHostIp ? (isDark ? 'rgba(86,180,233,0.22)' : 'rgba(0,114,178,0.12)') : svgBg;
+              svg += '<g class="topo-node" data-ip="' + esc(n.ip) + '" style="cursor:pointer;"><rect x="' + (cx - 56) + '" y="' + (cy - 21) + '" width="112" height="42" rx="8" fill="' + fl + '" stroke="' + st + '" stroke-width="2"' + dash + '/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" fill="' + svgText + '" font-size="10" font-family="monospace" font-weight="700">' + esc(n.ip) + '</text><text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" fill="' + svgSub + '" font-size="9">Risk ' + n.score + ' · ' + n.ports.length + 'p</text></g>';
+            });
+          }
+          draw(core, 16, 368, false);
+          draw(iot, 416, 388, true);
+          svg += '</svg>';
+          topo.innerHTML = svg;
+        }
+
+        document.getElementById('net-tbody').innerHTML = list.length ? list.map(function (h, i) {
+          const bar = h.score >= 72 ? 'var(--crit)' : h.score >= 56 ? 'var(--high)' : h.score >= 40 ? 'var(--med)' : 'var(--safe)';
+          const tag = h.isIot ? '<span class="badge badge-iot" style="margin-left:5px;">◆ IoT</span>' : '';
+          return '<tr class="' + (h.ip === state.selectedHostIp ? 'selected-row' : '') + '" data-host-ip="' + esc(h.ip) + '" style="cursor:pointer;"><td><strong>#' + (i + 1) + '</strong></td><td><strong class="mono">' + esc(h.ip) + '</strong>' + tag + '<br><span style="font-size:0.75rem;color:var(--text-secondary)">' + esc(h.hostname || h.os) + '</span></td><td>' + h.ports.length + '</td><td><strong>' + h.score + '/100</strong><div class="score-bar-bg"><div class="score-bar-fill" style="width:' + h.score + '%;background:' + bar + '"></div></div></td><td>' + sevBadge(h.priority) + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="empty-state">No devices mapped yet.</td></tr>';
+
+        const host = state.hosts.find(function (h) { return h.ip === state.selectedHostIp; });
+        const insp = document.getElementById('net-inspector');
+        if (!host) {
+          insp.innerHTML = '<div class="empty-state">Tap a device to inspect open ports and IoT protocols.</div>';
+        } else {
+          const pills = host.ports.map(function (p) {
+            return '<span class="port-pill ' + (p.isIot ? 'iot' : p.isRisky ? 'risky' : '') + '">' + p.port + '/' + esc(p.service) + (p.iotLabel ? ' [' + esc(p.iotLabel) + ']' : '') + '</span>';
+          }).join('') || '<span style="color:var(--text-muted)">No open ports</span>';
+          insp.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><div><div class="mono" style="font-size:0.95rem;font-weight:700;">' + esc(host.ip) + '</div><div style="font-size:0.78rem;color:var(--text-secondary)">' + esc(host.hostname || host.os) + '</div></div>' + sevBadge(host.priority) + '</div><div style="margin-bottom:12px;">' + pills + '</div><button class="btn btn-sm btn-success" id="btn-net-log-host" data-ip="' + esc(host.ip) + '">Send Device to CaseBook</button>';
+        }
+      }
+
+      function renderCodeShield() {
+        document.getElementById('code-count-badge').textContent = state.codeFindings.length + ' issues';
+        document.getElementById('code-tbody').innerHTML = state.codeFindings.length ? state.codeFindings.map(function (c) {
+          return '<tr><td>' + sevBadge(c.severity) + '</td><td><strong>' + esc(c.title) + '</strong></td><td class="mono">' + esc(c.location) + '</td><td class="mono" style="color:var(--text-secondary)">' + esc(c.evidence) + '</td><td style="font-size:0.79rem;">' + esc(c.remediation) + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="empty-state">No code issues flagged yet.</td></tr>';
+      }
+
+      function renderGhostTrace() {
+        document.getElementById('ghost-count-badge').textContent = state.ghostFiles.length + ' files';
+        document.getElementById('ghost-tbody').innerHTML = state.ghostFiles.length ? state.ghostFiles.map(function (g) {
+          const metaHtml = Object.keys(g.meta || {}).map(function (k) { return '<div><strong style="color:var(--text-secondary)">' + esc(k) + ':</strong> <span class="mono">' + esc(g.meta[k]) + '</span></div>'; }).join('') || '<span style="color:var(--text-muted)">Clean</span>';
+          const flHtml = (g.flags || []).map(function (f) { return '<span class="badge badge-high" style="margin:2px 3px 2px 0;">◆ ' + esc(f) + '</span>'; }).join('') || '<span class="badge badge-safe">✓ Clean</span>';
+          return '<tr><td>' + sevBadge(g.risk) + '</td><td class="mono"><strong>' + esc(g.file) + '</strong></td><td><span class="badge badge-slate">' + esc(g.fmt) + '</span></td><td>' + metaHtml + '</td><td>' + flHtml + '</td></tr>';
+        }).join('') : '<tr><td colspan="5" class="empty-state">No files audited yet.</td></tr>';
+      }
+
+      function renderPacketPulse() {
+        document.getElementById('pkt-alert-badge').textContent = state.pktAlerts.length + ' alerts';
+        document.getElementById('pkt-tbody').innerHTML = state.pktAlerts.length ? state.pktAlerts.map(function (a) {
+          return '<tr><td>' + sevBadge(a.sev) + '</td><td><strong>' + esc(a.ind) + '</strong></td><td class="mono">' + esc(a.target) + '</td><td class="mono" style="color:var(--text-secondary)">' + esc(a.detail) + '</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="empty-state">No traffic alerts yet.</td></tr>';
+        document.getElementById('pkt-talkers').innerHTML = state.pktTalkers.length ? state.pktTalkers.slice(0, 8).map(function (t) {
+          return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.8rem;"><span class="mono">' + esc(t.host) + '</span><strong>' + t.count + ' pkts</strong></div>';
+        }).join('') : '<div class="empty-state">Top communicating hosts and flows will appear here.</div>';
+      }
+
+      function renderPosture() {
+        document.getElementById('posture-list').innerHTML = POSTURE_CONTROLS.map(function (c) {
+          const chk = state.postureChecked[c.id] ? 'checked' : '';
+          return '<div class="check-item"><label class="checkbox-label" style="align-items:flex-start;"><input type="checkbox" class="posture-chk" data-cid="' + c.id + '" ' + chk + '><div><div class="check-item-title">' + esc(c.title) + '</div><div class="check-item-desc">' + esc(c.domain) + ' · ' + esc(c.desc) + '</div></div></label>' + sevBadge(c.severity) + '</div>';
+        }).join('');
+        const domains = {};
+        POSTURE_CONTROLS.forEach(function (c) {
+          if (!domains[c.domain]) domains[c.domain] = { tot: 0, ok: 0 };
+          domains[c.domain].tot++; if (state.postureChecked[c.id]) domains[c.domain].ok++;
+        });
+        document.getElementById('posture-domains').innerHTML = Object.keys(domains).map(function (d) {
+          const p = Math.round((domains[d].ok / domains[d].tot) * 100);
+          return '<div style="margin-bottom:11px;"><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;"><strong>' + esc(d) + '</strong><span>' + domains[d].ok + '/' + domains[d].tot + ' (' + p + '%)</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:' + p + '%;background:' + (p === 100 ? 'var(--safe)' : 'var(--accent)') + '"></div></div></div>';
+        }).join('');
+      }
+
+      function renderAttackMatrix() {
+        const meta = {
+          covered: ['border-color:var(--safe);background:var(--safe-soft);color:var(--safe);', '✓ Covered'],
+          partial: ['border-color:var(--high);background:var(--high-soft);color:var(--high);', '◐ Partial'],
+          gap: ['border-color:var(--crit);background:var(--crit-soft);color:var(--crit);', '✕ Gap'],
+          none: ['border-color:var(--border-strong);background:var(--bg-input);color:var(--text-primary);', '○ Unmapped']
+        };
+        document.getElementById('attack-matrix-grid').innerHTML = ATTACK_MATRIX.map(function (col) {
+          const tiles = col.items.map(function (t) {
+            const st = state.attackCoverage[t.id] || 'none';
+            const pair = meta[st] || meta.none;
+            return '<div class="att-tile" data-tid="' + t.id + '" style="cursor:pointer;padding:8px;border-radius:8px;border:2px solid;margin-bottom:7px;' + pair[0] + '"><div class="mono" style="font-size:0.71rem;font-weight:700;">' + t.id + '</div><div style="font-size:0.77rem;font-weight:700;">' + esc(t.name) + '</div><div style="font-size:0.69rem;font-weight:700;margin-top:2px;">' + pair[1] + '</div></div>';
+          }).join('');
+          return '<div><div style="font-size:0.73rem;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:7px;">' + esc(col.tactic) + '</div>' + tiles + '</div>';
+        }).join('');
+      }
+
+      function renderCaseBook() {
+        const q = (state.filters.search || '').trim().toLowerCase();
+        const list = state.cases.filter(function (c) {
+          if (state.filters.sev !== 'all' && c.severity !== state.filters.sev) return false;
+          if (state.filters.mod !== 'all' && c.module !== state.filters.mod) return false;
+          if (state.filters.status !== 'all' && c.status !== state.filters.status) return false;
+          if (q && (c.title + ' ' + c.location + ' ' + c.evidence + ' ' + c.module).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+        document.getElementById('casebook-tbody').innerHTML = list.length ? list.map(function (c) {
+          const opts = ['Open', 'Investigating', 'Mitigated', 'False Positive'].map(function (s) {
+            return '<option value="' + s + '"' + (c.status === s ? ' selected' : '') + '>' + s + '</option>';
+          }).join('');
+          return '<tr><td>' + sevBadge(c.severity) + '</td><td><span class="badge badge-blue">' + esc(c.module) + '</span></td><td><strong>' + esc(c.title) + '</strong><div class="mono" style="color:var(--text-muted);margin-top:2px;">' + esc(c.evidence) + '</div></td><td class="mono">' + esc(c.location) + '</td><td><select class="input-sm cb-status-sel" data-id="' + esc(c.id) + '" style="min-width:115px;padding:4px 7px;min-height:32px;">' + opts + '</select></td><td><button class="btn btn-sm btn-danger cb-del-btn" data-id="' + esc(c.id) + '">Delete</button></td></tr>';
+        }).join('') : '<tr><td colspan="6" class="empty-state">No alerts match your filters.</td></tr>';
+      }
+
+
+      /* ---------------- HELP PAGE: ACCEPTED FILE FORMAT EXAMPLES ---------------- */
+      const HELP_EXAMPLES = [
+        {
+          id: 'fmt-env',
+          module: 'VaultWatch',
+          title: 'Local Config / Environment File (.env, .txt, .yaml, .json)',
+          ext: 'sample-config.env',
+          mime: 'text/plain',
+          desc: 'Plain-text configuration or source files scanned line-by-line for credentials and high-entropy secrets.',
+          content: 'CLOUD_ACCESS_KEY=AKIA0000000000000000\nREPO_TOKEN=ghp_000000000000000000000000000000000000\nDEVICE_API_SECRET="9xK2mP7qR4vW1nL8bC3y"'
+        },
+        {
+          id: 'fmt-secret-json',
+          module: 'VaultWatch',
+          title: 'Secrets Report JSON (.json)',
+          ext: 'sample-secrets.json',
+          mime: 'application/json',
+          desc: 'JSON array of detected credential records accepted by VaultWatch "Import JSON / SARIF".',
+          content: JSON.stringify([{
+            RuleID: 'generic-api-key',
+            Description: 'Hardcoded Service Token',
+            File: 'config/sample.env',
+            StartLine: 3,
+            Secret: '9xK2mP7qR4vW1nL8bC3y',
+            Entropy: 4.18
+          }], null, 2)
+        },
+        {
+          id: 'fmt-sarif',
+          module: 'VaultWatch',
+          title: 'SARIF v2.1.0 Report (.sarif)',
+          ext: 'sample-secrets.sarif',
+          mime: 'application/json',
+          desc: 'Standard Static Analysis Results Interchange Format (SARIF) accepted by VaultWatch.',
+          content: JSON.stringify({
+            version: '2.1.0',
+            runs: [{
+              tool: { driver: { name: 'SecretScanner' } },
+              results: [{
+                ruleId: 'aws-access-key',
+                level: 'error',
+                message: { text: 'AKIA0000000000000000 detected in sample-config.env' }
+              }]
+            }]
+          }, null, 2)
+        },
+        {
+          id: 'fmt-pcap',
+          module: 'PacketPulse & NetSonar',
+          title: 'PCAPdroid Binary Capture (.pcap / .pcapng)',
+          ext: 'sample-pcapdroid.pcap',
+          mime: 'application/vnd.tcpdump.pcap',
+          isBinaryPcap: true,
+          desc: 'Standard binary Classic PCAP (magic 0xa1b2c3d4, Raw IP linktype 101 or Ethernet linktype 1) or PCAPNG (0x0a0d0d0a). Tap "Download Valid .pcap" to generate a real binary capture with 3 generic 192.0.2.x IoT packets (ports 23, 554, 1883).',
+          content: '[Binary PCAP Structure]\nGlobal Header (24 bytes): Magic 0xA1B2C3D4 | Version 2.4 | LinkType 101 (Raw IPv4)\nPacket 1: 192.0.2.105:51200 -> 192.0.2.10:23   (TCP Telnet)\nPacket 2: 192.0.2.10:554    -> 192.0.2.105:52100 (TCP RTSP)\nPacket 3: 192.0.2.30:49152  -> 192.0.2.40:1883 (TCP MQTT)'
+        },
+        {
+          id: 'fmt-csv',
+          module: 'PacketPulse',
+          title: 'Traffic Packet Export CSV (.csv)',
+          ext: 'sample-traffic.csv',
+          mime: 'text/csv',
+          desc: '7-column packet summary CSV (No., Time, Source, Destination, Protocol, Length, Info).',
+          content: '"No.","Time","Source","Destination","Protocol","Length","Info"\n"1","0.000","192.0.2.105","192.0.2.10","TELNET","64","Telnet Data"\n"2","0.142","192.0.2.10","192.0.2.105","RTSP","128","DESCRIBE rtsp://192.0.2.10/stream"\n"3","0.510","192.0.2.30","192.0.2.40","MQTT","76","Publish Message [sensor/temp]"'
+        },
+        {
+          id: 'fmt-webscan-json',
+          module: 'PacketPulse',
+          title: 'Web Scan Report JSON (.json)',
+          ext: 'sample-webscan.json',
+          mime: 'application/json',
+          desc: 'Structured web scan JSON using site[].alerts[] with riskdesc, name, and desc fields.',
+          content: JSON.stringify({
+            site: [{
+              '@name': 'http://gateway-01.local',
+              alerts: [{
+                name: 'Missing Anti-Clickjacking Header',
+                riskdesc: 'Medium (Medium)',
+                desc: 'Response does not include X-Frame-Options or CSP frame-ancestors.'
+              }]
+            }]
+          }, null, 2)
+        },
+        {
+          id: 'fmt-webscan-xml',
+          module: 'PacketPulse',
+          title: 'Web Scan Report XML (.xml)',
+          ext: 'sample-webscan.xml',
+          mime: 'application/xml',
+          desc: 'XML scan export containing <alertitem> entries with <name>, <riskdesc>, and <desc>.',
+          content: '<?xml version="1.0" encoding="UTF-8"?>\n<report>\n  <alertitem>\n    <name>Cleartext HTTP Login Form</name>\n    <riskdesc>High (Medium)</riskdesc>\n    <desc>Admin login form served over unencrypted HTTP.</desc>\n  </alertitem>\n</report>'
+        },
+        {
+          id: 'fmt-nmap',
+          module: 'NetSonar',
+          title: 'Nmap / Zenmap XML Scan (.xml)',
+          ext: 'sample-nmap-iot.xml',
+          mime: 'application/xml',
+          desc: 'Standard Nmap 5.x–7.x XML output (-oX or Zenmap Save Scan -> Nmap XML Format).',
+          content: '<?xml version="1.0" encoding="UTF-8"?>\n<nmaprun scanner="nmap">\n  <host>\n    <status state="up"/>\n    <address addr="192.0.2.10" addrtype="ipv4"/>\n    <hostnames><hostname name="iot-camera-01.local"/></hostnames>\n    <os><osmatch name="Generic IP Camera"/></os>\n    <ports>\n      <port protocol="tcp" portid="23"><state state="open"/><service name="telnet"/></port>\n      <port protocol="tcp" portid="554"><state state="open"/><service name="rtsp"/></port>\n    </ports>\n  </host>\n</nmaprun>'
+        },
+        {
+          id: 'fmt-code',
+          module: 'CodeShield',
+          title: 'Source Code Files (.py, .js, .ts, .c, .cpp, .php, .java)',
+          ext: 'sample-service.py',
+          mime: 'text/plain',
+          desc: 'Any plain-text source file audited for command injection, SQL concatenation, TLS bypass, and unsafe C/C++ buffer calls.',
+          content: '# Generic sample service\nDEBUG = True\nsubprocess.run("ping -c 1 " + target, shell=True)\nrequests.get("https://device.local/api", verify=False)'
+        },
+        {
+          id: 'fmt-meta',
+          module: 'GhostTrace',
+          title: 'Documents & Images (.pdf, .docx, .xlsx, .pptx, .jpg, .png, .bmp, .html)',
+          ext: 'sample-metadata.html',
+          mime: 'text/html',
+          desc: 'Upload binary PDF, Office, or JPEG/PNG/BMP files directly to extract Info/XMP dictionaries, docProps/core.xml, EXIF/GPS tags, and LSB pixel balance. Sample HTML metadata file shown below:',
+          content: '<!DOCTYPE html>\n<html><head>\n  <meta name="author" content="user_01">\n  <meta name="generator" content="Generic Editor 1.0">\n</head><body>Sample document
+  <script>
+    /* CobaltVane AdMob Bridge (Banner + Non-Intrusive Frequency-Capped Interstitials) */
+    (function () {
+      'use strict';
+      const ADMOB_CONFIG = {
+        bannerId: '__ADMOB_BANNER_ID__',
+        interstitialId: '__ADMOB_INTERSTITIAL_ID__',
+        isTesting: '__ADMOB_IS_TESTING__' !== 'false',
+        cooldownMs: 180000, // 3-minute minimum cooldown between interstitials
+        minActionsBeforeAd: 3
+      };
+      // Fallback to Google official test IDs if placeholders were not replaced
+      if (ADMOB_CONFIG.bannerId.indexOf('__') === 0) ADMOB_CONFIG.bannerId = 'ca-app-pub-3940256099942544/6300978111';
+      if (ADMOB_CONFIG.interstitialId.indexOf('__') === 0) ADMOB_CONFIG.interstitialId = 'ca-app-pub-3940256099942544/1033173712';
+
+      let lastInterstitialAt = 0;
+      let completedActions = 0;
+      let interstitialReady = false;
+
+      function getAdMob() {
+        return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob ? window.Capacitor.Plugins.AdMob : null;
+      }
+
+      async function prepareNextInterstitial(AdMob) {
+        try {
+          await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.interstitialId, isTesting: ADMOB_CONFIG.isTesting });
+          interstitialReady = true;
+        } catch (e) {
+          interstitialReady = false;
+        }
+      }
+
+      async function initAdMob() {
+        const AdMob = getAdMob();
+        if (!AdMob) return;
+        try {
+          await AdMob.initialize({ initializeForTesting: ADMOB_CONFIG.isTesting });
+          // Show adaptive banner cleanly above bottom nav (margin 74px so zero accidental clicks)
+          await AdMob.showBanner({
+            adId: ADMOB_CONFIG.bannerId,
+            adSize: 'ADAPTIVE_BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 74,
+            isTesting: ADMOB_CONFIG.isTesting
+          });
+          document.body.style.paddingBottom = '150px';
+          prepareNextInterstitial(AdMob);
+        } catch (e) {}
+      }
+
+      async function maybeShowInterstitial() {
+        const AdMob = getAdMob();
+        if (!AdMob) return;
+        completedActions++;
+        const now = Date.now();
+        if (!interstitialReady) { prepareNextInterstitial(AdMob); return; }
+        if (completedActions < ADMOB_CONFIG.minActionsBeforeAd) return;
+        if (now - lastInterstitialAt < ADMOB_CONFIG.cooldownMs) return;
+        try {
+          interstitialReady = false;
+          lastInterstitialAt = now;
+          completedActions = 0;
+          await AdMob.showInterstitial();
+          setTimeout(function () { prepareNextInterstitial(AdMob); }, 4000);
+        } catch (e) {}
+      }
+
+      // Attach non-intrusive interstitial triggers ONLY to natural completion actions
+      window.addEventListener('load', function () {
+        initAdMob();
+        ['btn-exp-json', 'btn-exp-csv', 'btn-vault-send', 'btn-net-promote', 'btn-code-send', 'btn-ghost-promote', 'btn-pkt-promote', 'btn-ioc-send'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('click', function () { setTimeout(maybeShowInterstitial, 600); });
+        });
+      });
+    })();
+  </script>
+</body></html>'
+        },
+        {
+          id: 'fmt-ckl',
+          module: 'ShieldGrid',
+          title: 'STIG Checklist XML (.ckl)',
+          ext: 'sample-stig.ckl',
+          mime: 'application/xml',
+          desc: 'XML checklist with <VULN>, <STATUS>Open</STATUS>, and <FINDING_DETAILS> elements.',
+          content: '<?xml version="1.0" encoding="UTF-8"?>\n<CHECKLIST>\n  <STIGS><iSTIG><VULN>\n    <STATUS>Open</STATUS>\n    <FINDING_DETAILS>Default management password still active on gateway-01.local.</FINDING_DETAILS>\n  </VULN></iSTIG></STIGS>\n</CHECKLIST>'
+        },
+        {
+          id: 'fmt-cklb',
+          module: 'ShieldGrid',
+          title: 'STIG Checklist v3 JSON (.cklb)',
+          ext: 'sample-stig.cklb',
+          mime: 'application/json',
+          desc: 'JSON checklist format with stigs[].rules[] containing group_id, rule_title, severity, status, and fix_text.',
+          content: JSON.stringify({
+            stigs: [{
+              display_name: 'Generic Network Device Baseline',
+              rules: [{
+                group_id: 'V-000001',
+                rule_title: 'Disable Cleartext Management Protocols',
+                severity: 'high',
+                status: 'open',
+                finding_details: 'Port 23 (Telnet) reachable on 192.0.2.10',
+                fix_text: 'Disable Telnet and enforce encrypted SSHv2.'
+              }]
+            }]
+          }, null, 2)
+        },
+        {
+          id: 'fmt-xccdf',
+          module: 'ShieldGrid',
+          title: 'XCCDF Compliance Results XML (.xml)',
+          ext: 'sample-xccdf.xml',
+          mime: 'application/xml',
+          desc: 'Compliance evaluation XML containing <rule-result idref="..."> with <result>fail</result>.',
+          content: '<?xml version="1.0" encoding="UTF-8"?>\n<TestResult>\n  <rule-result idref="xccdf_rule_disable_upnp" severity="medium">\n    <result>fail</result>\n  </rule-result>\n</TestResult>'
+        },
+        {
+          id: 'fmt-ioc',
+          module: 'ThreatLens',
+          title: 'Threat Log / IOC Advisory (.txt, .log)',
+          ext: 'sample-ioc-report.txt',
+          mime: 'text/plain',
+          desc: 'Plain-text log or threat advisory for ThreatLens IOC Extractor & Defanger.',
+          content: '2026-01-01 ALERT src=192.0.2.10 dst=http://malicious-example.invalid/update ref=CVE-2025-0001 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+        },
+        {
+          id: 'fmt-ml',
+          module: 'ThreatLens',
+          title: 'ML Model Serialization Test File (.pkl)',
+          ext: 'sample-model-unsafe.pkl',
+          mime: 'application/octet-stream',
+          desc: 'Safe synthetic pickle-like test file containing unsafe serialization tokens (never executed) for ThreatLens AI/ML Model Safety Scanner.',
+          content: 'cos\nsystem\n(S"echo_demo_only"\ntR.__reduce__'
+        }
+      ];
+
+      function buildSamplePcapBytes() {
+        function makeIpv4Tcp(src, dst, sp, dp, payloadStr) {
+          const pay = new TextEncoder().encode(payloadStr || '');
+          const total = 20 + 20 + pay.length;
+          const b = new Uint8Array(total);
+          const v = new DataView(b.buffer);
+          b[0] = 0x45; v.setUint16(2, total, false); b[8] = 64; b[9] = 6;
+          src.forEach(function (n, i) { b[12 + i] = n; });
+          dst.forEach(function (n, i) { b[16 + i] = n; });
+          v.setUint16(20, sp, false); v.setUint16(22, dp, false);
+          b[32] = 0x50; b[33] = 0x18;
+          b.set(pay, 40);
+          return b;
+        }
+        const pkts = [
+          makeIpv4Tcp([192, 0, 2, 105], [192, 0, 2, 10], 51200, 23, 'USER admin\r\n'),
+          makeIpv4Tcp([192, 0, 2, 10], [192, 0, 2, 105], 554, 52100, 'RTSP/1.0 200 OK\r\n'),
+          makeIpv4Tcp([192, 0, 2, 30], [192, 0, 2, 40], 49152, 1883, 'MQTT CONNECT')
+        ];
+        let size = 24;
+        pkts.forEach(function (p) { size += 16 + p.length; });
+        const out = new Uint8Array(size);
+        const dv = new DataView(out.buffer);
+        dv.setUint32(0, 0xa1b2c3d4, true);
+        dv.setUint16(4, 2, true); dv.setUint16(6, 4, true);
+        dv.setUint32(16, 65535, true); dv.setUint32(20, 101, true); // LinkType 101 = Raw IP (PCAPdroid)
+        let off = 24;
+        pkts.forEach(function (p, idx) {
+          dv.setUint32(off, 1700000000 + idx, true);
+          dv.setUint32(off + 8, p.length, true);
+          dv.setUint32(off + 12, p.length, true);
+          out.set(p, off + 16);
+          off += 16 + p.length;
+        });
+        return out;
+      }
+
+      function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast('Copied example to clipboard.', 'success'); }).catch(function () { fallbackCopyText(text); });
+        } else { fallbackCopyText(text); }
+      }
+      function fallbackCopyText(text) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Copied example to clipboard.', 'success'); } catch (e) { toast('Copy failed.', 'warn'); }
+        document.body.removeChild(ta);
+      }
+
+      function renderHelp() {
+        const box = document.getElementById('help-formats-container');
+        box.innerHTML = HELP_EXAMPLES.map(function (ex) {
+          return '<div class="card">' +
+            '<div class="card-header">' +
+            '<div><div class="card-title">' + esc(ex.title) + '</div><div class="card-subtitle">' + esc(ex.desc) + '</div></div>' +
+            '<div class="btn-group">' +
+            '<span class="badge badge-blue">' + esc(ex.module) + '</span>' +
+            (ex.isBinaryPcap ? '' : '<button class="btn btn-sm help-copy-btn" data-hid="' + ex.id + '">Copy</button>') +
+            '<button class="btn btn-sm btn-primary help-dl-btn" data-hid="' + ex.id + '">' + (ex.isBinaryPcap ? 'Download Valid .pcap' : 'Download ' + esc(ex.ext)) + '</button>' +
+            '</div></div>' +
+            '<pre class="code-sample">' + esc(ex.content) + '</pre>' +
+            '</div>';
+        }).join('');
+      }
+
+      function renderAll() {
+        renderBridge(); renderVault(); renderNetSonar(); renderCodeShield(); renderGhostTrace(); renderThreatLens(); renderPacketPulse(); renderPosture(); renderAttackMatrix(); renderCaseBook(); renderHelp();
+      }
+
+      /* ---------------- EVENTS ---------------- */
+      document.getElementById('btn-theme-toggle').addEventListener('click', function () {
+        applyTheme(state.theme === 'light' ? 'dark' : 'light');
+        saveState();
+        renderNetSonar();
+      });
+      document.querySelectorAll('.nav-btn').forEach(function (b) { b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); }); });
+      document.querySelectorAll('[data-jump]').forEach(function (b) { b.addEventListener('click', function () { switchTab(b.getAttribute('data-jump')); }); });
+      document.getElementById('btn-open-help').addEventListener('click', function () {
+        switchTab('help');
+      });
+      document.getElementById('help-formats-container').addEventListener('click', function (e) {
+        const cp = e.target.closest('.help-copy-btn');
+        if (cp) {
+          const ex = HELP_EXAMPLES.find(function (x) { return x.id === cp.getAttribute('data-hid'); });
+          if (ex) copyTextSafe(ex.content);
+          return;
+        }
+        const dl = e.target.closest('.help-dl-btn');
+        if (dl) {
+          const ex = HELP_EXAMPLES.find(function (x) { return x.id === dl.getAttribute('data-hid'); });
+          if (!ex) return;
+          if (ex.isBinaryPcap) {
+            downloadFile(ex.ext, buildSamplePcapBytes(), ex.mime);
+          } else {
+            downloadFile(ex.ext, ex.content, ex.mime);
+          }
+          toast('Downloaded ' + ex.ext, 'success');
+        }
+      });
+      document.getElementById('btn-run-example').addEventListener('click', runExampleDrill);
+      document.getElementById('btn-export-pdf').addEventListener('click', exportPdfReport);
+      document.getElementById('btn-exp-pdf').addEventListener('click', exportPdfReport);
+
+      // VaultWatch
+      document.getElementById('opt-entropy').addEventListener('input', function (e) { document.getElementById('opt-entropy-val').textContent = e.target.value; });
+      document.getElementById('btn-vault-phone').addEventListener('click', function () {
+        if (window.AndroidBridge && typeof window.AndroidBridge.scanDeviceStorage === 'function') window.AndroidBridge.scanDeviceStorage();
+        else document.getElementById('input-vault-folder').click();
+      });
+      document.getElementById('btn-vault-files').addEventListener('click', function () { document.getElementById('input-vault-files').click(); });
+      document.getElementById('input-vault-folder').addEventListener('change', async function (e) {
+        state.vaultQueue = await readFiles(e.target.files, 400);
+        document.getElementById('vault-queue-status').textContent = state.vaultQueue.length + ' device file(s) loaded — running scan...';
+        runVaultWatch();
+      });
+      document.getElementById('input-vault-files').addEventListener('change', async function (e) {
+        state.vaultQueue = await readFiles(e.target.files, 200);
+        document.getElementById('vault-queue-status').textContent = state.vaultQueue.length + ' file(s) queued.';
+        runVaultWatch();
+      });
+      document.getElementById('btn-vault-run').addEventListener('click', function () { runVaultWatch(); });
+      document.getElementById('btn-vault-send').addEventListener('click', function () {
+        if (!state.vaultFindings.length) { toast('No VaultWatch findings to send yet.', 'warn'); return; }
+        let n = 0; state.vaultFindings.forEach(function (f) { if (addCase(f)) n++; });
+        saveState(); renderAll(); toast('Sent ' + n + ' VaultWatch findings to CaseBook.', 'success');
+      });
+      document.getElementById('btn-vault-import').addEventListener('click', function () { document.getElementById('input-vault-import').click(); });
+      document.getElementById('input-vault-import').addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const doRedact = document.getElementById('opt-redact').checked;
+        f.text().then(function (raw) {
+          let d; try { d = JSON.parse(raw); } catch (err) { toast('Invalid JSON/SARIF.', 'error'); return; }
+          let n = 0;
+          if (d && Array.isArray(d.runs)) {
+            d.runs.forEach(function (r) { (r.results || []).forEach(function (res) { state.vaultFindings.unshift({ id: uid(), module: 'VaultWatch', ruleId: res.ruleId || 'sarif', title: res.ruleId || 'Imported Secret', severity: 'High', location: f.name, evidence: redact((res.message && res.message.text) || 'redacted', doRedact), entropy: 0, remediation: 'Rotate credential.', status: 'Open', ts: new Date().toISOString() }); n++; }); });
+          } else if (Array.isArray(d)) {
+            d.forEach(function (it) { state.vaultFindings.unshift({ id: uid(), module: 'VaultWatch', ruleId: it.RuleID || 'import', title: it.Description || it.RuleID || 'Imported Secret', severity: 'Critical', location: (it.File || f.name) + ':' + (it.StartLine || 1), evidence: redact(it.Secret || it.Match || 'redacted', doRedact), entropy: Number(it.Entropy || 0), remediation: 'Rotate credential.', status: 'Open', ts: new Date().toISOString() }); n++; });
+          }
+          saveState(); renderAll(); toast('Imported ' + n + ' secret findings.', 'success');
+        });
+        e.target.value = '';
+      });
+
+      // NetSonar
+      document.getElementById('btn-net-xml').addEventListener('click', function () { document.getElementById('input-net-xml').click(); });
+      document.getElementById('input-net-xml').addEventListener('change', async function (e) {
+        let all = [];
+        for (const f of Array.from(e.target.files || [])) { try { all = all.concat(parseNmapXml(await f.text())); } catch (err) {} }
+        if (!all.length) { toast('No valid Nmap XML hosts found.', 'error'); return; }
+        state.hosts = rankHosts(all); state.selectedHostIp = state.hosts[0].ip;
+        saveState(); renderAll(); toast('Mapped ' + state.hosts.length + ' Home IoT devices from Nmap XML.', 'success');
+        e.target.value = '';
+      });
+      document.getElementById('btn-net-pcap').addEventListener('click', function () { document.getElementById('input-net-pcap').click(); });
+      document.getElementById('input-net-pcap').addEventListener('change', async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        try {
+          const parsed = parsePcapBinary(await f.arrayBuffer());
+          const hosts = buildHostsFromPcap(parsed.packets);
+          if (!hosts.length) { toast('No local IPv4 devices found in capture.', 'warn'); return; }
+          state.hosts = rankHosts(hosts); state.selectedHostIp = state.hosts[0].ip;
+          saveState(); renderAll(); toast('Mapped ' + state.hosts.length + ' devices from PCAPdroid capture.', 'success');
+        } catch (err) { toast('Could not parse PCAP file: ' + err.message, 'error'); }
+        e.target.value = '';
+      });
+      document.getElementById('net-search').addEventListener('input', renderNetSonar);
+      document.getElementById('net-tbody').addEventListener('click', function (e) {
+        const tr = e.target.closest('tr[data-host-ip]'); if (!tr) return;
+        state.selectedHostIp = tr.getAttribute('data-host-ip'); renderNetSonar();
+      });
+      document.getElementById('net-topo-container').addEventListener('click', function (e) {
+        const g = e.target.closest('.topo-node'); if (!g) return;
+        state.selectedHostIp = g.getAttribute('data-ip'); renderNetSonar();
+      });
+      document.getElementById('net-inspector').addEventListener('click', function (e) {
+        const b = e.target.closest('#btn-net-log-host'); if (!b) return;
+        const h = state.hosts.find(function (x) { return x.ip === b.getAttribute('data-ip'); }); if (!h) return;
+        const ok = addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-device', title: (h.isIot ? 'Home IoT Exposure' : 'Home Device Exposure') + ' (' + h.score + '/100)', severity: h.priority, location: h.ip + (h.hostname ? ' (' + h.hostname + ')' : ''), evidence: 'Open ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Isolate on IoT VLAN, disable Telnet/UPnP, and update firmware.', status: 'Open', ts: new Date().toISOString() });
+        saveState(); renderAll(); toast(ok ? 'Sent ' + h.ip + ' to CaseBook.' : 'Already in CaseBook.', ok ? 'success' : 'warn');
+      });
+      document.getElementById('btn-net-promote').addEventListener('click', function () {
+        const top = state.hosts.filter(function (h) { return h.score >= 56; });
+        if (!top.length) { toast('No high-risk devices to send yet.', 'warn'); return; }
+        let n = 0;
+        top.forEach(function (h) {
+          if (addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-risk', title: 'High-Risk Home Device (' + h.score + '/100)', severity: h.priority, location: h.ip, evidence: 'Ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Move to segmented IoT network and close legacy ports.', status: 'Open', ts: new Date().toISOString() })) n++;
+        });
+        saveState(); renderAll(); toast('Sent ' + n + ' risky devices to CaseBook.', 'success');
+      });
+
+      // CodeShield
+      document.getElementById('btn-code-folder').addEventListener('click', function () { document.getElementById('input-code-folder').click(); });
+      document.getElementById('btn-code-files').addEventListener('click', function () { document.getElementById('input-code-files').click(); });
+      document.getElementById('input-code-folder').addEventListener('change', async function (e) {
+        state.codeQueue = await readFiles(e.target.files, 200);
+        document.getElementById('code-queue-status').textContent = state.codeQueue.length + ' file(s) queued.';
+      });
+      document.getElementById('input-code-files').addEventListener('change', async function (e) {
+        state.codeQueue = await readFiles(e.target.files, 150);
+        document.getElementById('code-queue-status').textContent = state.codeQueue.length + ' file(s) queued.';
+      });
+      document.getElementById('btn-code-run').addEventListener('click', function () { runCodeShield(); });
+      document.getElementById('btn-code-send').addEventListener('click', function () {
+        if (!state.codeFindings.length) { toast('No CodeShield findings to send yet.', 'warn'); return; }
+        let n = 0; state.codeFindings.forEach(function (f) { if (addCase(f)) n++; });
+        saveState(); renderAll(); toast('Sent ' + n + ' CodeShield findings to CaseBook.', 'success');
+      });
+
+      // GhostTrace
+      document.getElementById('btn-ghost-upload').addEventListener('click', function () { document.getElementById('input-ghost-files').click(); });
+      document.getElementById('input-ghost-files').addEventListener('change', async function (e) {
+        const files = Array.from(e.target.files || []).slice(0, 40);
+        for (const f of files) {
+          const ext = (f.name.split('.').pop() || '').toLowerCase(); let meta = {};
+          try {
+            const buf = new Uint8Array(await f.arrayBuffer());
+            if (ext === 'pdf') meta = parsePdfMeta(buf);
+            else if (ext === 'jpg' || ext === 'jpeg' || ext === 'png' || ext === 'bmp') {
+              if (ext === 'jpg' || ext === 'jpeg') meta = parseJpegMeta(buf);
+              const st = await analyzeImageStego(f);
+              if (st) { meta.LSB_Balance = st.ratio; meta.StegoCheck = st.flag; }
+            } else if (ext === 'docx' || ext === 'xlsx' || ext === 'pptx') meta = await parseOfficeMeta(buf);
+            else meta = parseTextMeta(new TextDecoder().decode(buf.subarray(0, 200000)));
+          } catch (err) {}
+          const flags = [];
+          if (meta.GPSData) flags.push('GPS Location');
+          if (meta.EmbeddedPaths) flags.push('Internal Path');
+          if (meta.Author || meta.LastModifiedBy || meta.Artist) flags.push('Username / Author');
+          if (meta.StegoCheck === 'Elevated LSB Noise') flags.push('LSB Anomaly');
+          const risk = (meta.GPSData || meta.EmbeddedPaths) ? 'High' : flags.length >= 2 ? 'Medium' : flags.length ? 'Low' : 'Info';
+          state.ghostFiles.unshift({ id: uid(), file: f.name, fmt: ext.toUpperCase(), meta: meta, risk: risk, flags: flags });
+        }
+        document.getElementById('ghost-status').textContent = 'Audited ' + files.length + ' local file(s).';
+        saveState(); renderAll(); toast('GhostTrace audited ' + files.length + ' files.', 'success');
+        e.target.value = '';
+      });
+      document.getElementById('btn-ghost-promote').addEventListener('click', function () {
+        const risky = state.ghostFiles.filter(function (g) { return g.risk === 'High' || g.risk === 'Medium'; });
+        if (!risky.length) { toast('No metadata leaks to send yet.', 'warn'); return; }
+        let n = 0;
+        risky.forEach(function (g) {
+          const ev = Object.keys(g.meta || {}).map(function (k) { return k + '=' + g.meta[k]; }).join('; ');
+          if (addCase({ id: uid(), module: 'GhostTrace', ruleId: 'metadata-leak', title: 'Metadata Leak (' + g.flags.join(', ') + ')', severity: g.risk, location: g.file, evidence: ev.slice(0, 160), entropy: 0, remediation: 'Strip metadata and EXIF/GPS before sharing.', status: 'Open', ts: new Date().toISOString() })) n++;
+        });
+        saveState(); renderAll(); toast('Sent ' + n + ' metadata findings to CaseBook.', 'success');
+      });
+
+      // ThreatLens events
+      document.getElementById('btn-ioc-upload').addEventListener('click', function () { document.getElementById('input-ioc-file').click(); });
+      document.getElementById('input-ioc-file').addEventListener('change', async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        document.getElementById('ioc-paste').value = (await f.text()).slice(0, 120000);
+        state.iocItems = extractIocs(document.getElementById('ioc-paste').value, document.getElementById('opt-defang').checked);
+        saveState(); renderAll(); toast('Extracted ' + state.iocItems.length + ' IOCs from ' + f.name, 'success');
+        e.target.value = '';
+      });
+      document.getElementById('btn-ioc-run').addEventListener('click', function () {
+        const txt = document.getElementById('ioc-paste').value.trim();
+        if (!txt) { toast('Paste text or upload a log first.', 'warn'); return; }
+        state.iocItems = extractIocs(txt, document.getElementById('opt-defang').checked);
+        saveState(); renderAll(); toast('Extracted ' + state.iocItems.length + ' IOCs.', 'success');
+      });
+      document.getElementById('btn-ioc-send').addEventListener('click', function () {
+        if (!state.iocItems.length) { toast('No IOCs to send yet.', 'warn'); return; }
+        let n = 0;
+        state.iocItems.forEach(function (i) {
+          if (addCase({ id: uid(), module: 'ThreatLens', ruleId: 'ioc', title: 'Extracted IOC (' + i.type + ')', severity: i.severity, location: 'IOC Scan', evidence: i.value, entropy: 0, remediation: 'Block indicator on firewall/DNS filter and hunt local logs.', status: 'Open', ts: new Date().toISOString() })) n++;
+        });
+        saveState(); renderAll(); toast('Sent ' + n + ' IOCs to CaseBook.', 'success');
+      });
+      document.getElementById('btn-ml-upload').addEventListener('click', function () { document.getElementById('input-ml-file').click(); });
+      document.getElementById('input-ml-file').addEventListener('change', async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const buf = new Uint8Array(await f.arrayBuffer());
+        const found = scanModelBytes(f.name, buf);
+        state.mlFindings = found.concat(state.mlFindings).slice(0, 100);
+        saveState(); renderAll();
+        toast(found.length ? 'Flagged ' + found.length + ' unsafe serialization patterns in ' + f.name : 'No unsafe pickle opcodes detected in ' + f.name, found.length ? 'warn' : 'success');
+        e.target.value = '';
+      });
+      document.getElementById('btn-ml-send').addEventListener('click', function () {
+        if (!state.mlFindings.length) { toast('No model alerts to send yet.', 'warn'); return; }
+        let n = 0; state.mlFindings.forEach(function (f) { if (addCase(f)) n++; });
+        saveState(); renderAll(); toast('Sent ' + n + ' model findings to CaseBook.', 'success');
+      });
+      document.getElementById('btn-domain-gen').addEventListener('click', function () {
+        const dom = document.getElementById('domain-input').value.trim();
+        const list = generateLookalikeDomains(dom);
+        if (!list.length) { toast('Enter a valid domain like example.org.', 'warn'); return; }
+        document.getElementById('domain-results-box').innerHTML = '<strong>Watchlist Variants (' + list.length + '):</strong> <span class="mono">' + esc(list.join(', ')) + '</span>';
+      });
+      document.getElementById('btn-gen-pass').addEventListener('click', function () {
+        const pw = generateStrongPassphrase();
+        document.getElementById('crypto-out').textContent = 'Passphrase: ' + pw;
+        copyTextSafe(pw);
+      });
+      document.getElementById('btn-hash-file').addEventListener('click', function () { document.getElementById('input-hash-file').click(); });
+      document.getElementById('input-hash-file').addEventListener('change', async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const buf = await f.arrayBuffer();
+        const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+        const hex = Array.from(new Uint8Array(hashBuf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        document.getElementById('crypto-out').textContent = 'SHA-256 (' + f.name + '): ' + hex;
+        toast('Computed SHA-256 for ' + f.name, 'success');
+        e.target.value = '';
+      });
+
+      // PacketPulse
+      document.getElementById('btn-pkt-upload').addEventListener('click', function () { document.getElementById('input-pkt-file').click(); });
+      document.getElementById('input-pkt-file').addEventListener('change', async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        try {
+          if (/\.(?:pcap|pcapng|cap)$/i.test(f.name)) {
+            const parsed = parsePcapBinary(await f.arrayBuffer());
+            const res = analyzePcapForPacketPulse(parsed, f.name);
+            state.pktAlerts = res.alerts; state.pktTalkers = res.talkers;
+            document.getElementById('pkt-stats').textContent = res.summary;
+          } else if (/\.csv$/i.test(f.name)) {
+            const res = analyzeTrafficCsv(await f.text());
+            state.pktAlerts = res.alerts; state.pktTalkers = res.talkers;
+            document.getElementById('pkt-stats').textContent = res.summary;
+          } else if (/\.json$/i.test(f.name)) {
+            const d = JSON.parse(await f.text()), items = [];
+            (d.site || []).forEach(function (s) {
+              (s.alerts || []).forEach(function (a) {
+                items.push({ sev: /high/i.test(a.riskdesc) ? 'High' : /low/i.test(a.riskdesc) ? 'Low' : 'Medium', ind: a.name || 'Web Scan Finding', target: s['@name'] || f.name, detail: String(a.desc || '').replace(/<[^>]+>/g, '').slice(0, 120) });
+              });
+            });
+            state.pktAlerts = items; state.pktTalkers = [{ host: f.name, count: items.length }];
+            document.getElementById('pkt-stats').textContent = 'Imported Web Scan JSON: ' + items.length + ' findings.';
+          } else if (/\.xml$/i.test(f.name)) {
+            const doc = new DOMParser().parseFromString(await f.text(), 'application/xml');
+            const items = Array.from(doc.querySelectorAll('alertitem')).map(function (it) {
+              const r = (it.querySelector('riskdesc') || {}).textContent || 'Medium';
+              return { sev: /high/i.test(r) ? 'High' : /low/i.test(r) ? 'Low' : 'Medium', ind: (it.querySelector('name') || {}).textContent || 'Web Scan Finding', target: f.name, detail: ((it.querySelector('desc') || {}).textContent || '').replace(/<[^>]+>/g, '').slice(0, 120) };
+            });
+            state.pktAlerts = items; state.pktTalkers = [{ host: f.name, count: items.length }];
+            document.getElementById('pkt-stats').textContent = 'Imported Web Scan XML: ' + items.length + ' findings.';
+          }
+          saveState(); renderAll(); toast('PacketPulse analyzed ' + f.name, 'success');
+        } catch (err) { toast('Parse error: ' + err.message, 'error'); }
+        e.target.value = '';
+      });
+      document.getElementById('btn-pkt-promote').addEventListener('click', function () {
+        if (!state.pktAlerts.length) { toast('No traffic alerts to send yet.', 'warn'); return; }
+        let n = 0;
+        state.pktAlerts.forEach(function (a) {
+          if (addCase({ id: uid(), module: 'PacketPulse', ruleId: 'traffic', title: a.ind, severity: a.sev, location: a.target, evidence: a.detail, entropy: 0, remediation: 'Enforce TLS/HTTPS and disable cleartext IoT protocols.', status: 'Open', ts: new Date().toISOString() })) n++;
+        });
+        saveState(); renderAll(); toast('Sent ' + n + ' traffic alerts to CaseBook.', 'success');
+      });
+
+      // ShieldGrid
+      document.getElementById('posture-list').addEventListener('change', function (e) {
+        if (!e.target.classList.contains('posture-chk')) return;
+        state.postureChecked[e.target.getAttribute('data-cid')] = e.target.checked;
+        saveState(); renderBridge(); renderPosture();
+      });
+      document.getElementById('btn-posture-promote').addEventListener('click', function () {
+        const gaps = POSTURE_CONTROLS.filter(function (c) { return !state.postureChecked[c.id]; });
+        if (!gaps.length) { toast('All 12 controls verified!', 'success'); return; }
+        let n = 0;
+        gaps.forEach(function (g) {
+          if (addCase({ id: uid(), module: 'ShieldGrid', ruleId: g.id, title: 'Unverified Control: ' + g.title, severity: g.severity, location: g.domain, evidence: g.desc, entropy: 0, remediation: 'Implement and verify control in ShieldGrid.', status: 'Open', ts: new Date().toISOString() })) n++;
+        });
+        saveState(); renderAll(); toast('Sent ' + n + ' control gaps to CaseBook.', 'warn');
+      });
+      document.getElementById('btn-stig-import').addEventListener('click', function () { document.getElementById('input-stig-file').click(); });
+      document.getElementById('input-stig-file').addEventListener('change', async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const txt = await f.text(); let n = 0;
+        if (/\.cklb$|\.json$/i.test(f.name)) {
+          try {
+            const d = JSON.parse(txt);
+            (d.stigs || []).forEach(function (st) { (st.rules || []).forEach(function (r) { if (/open/i.test(r.status || '')) { if (addCase({ id: uid(), module: 'ShieldGrid', ruleId: r.group_id || 'stig', title: 'STIG Open: ' + (r.rule_title || r.group_id), severity: /high/i.test(r.severity) ? 'High' : 'Medium', location: st.display_name || f.name, evidence: String(r.finding_details || '').slice(0, 140), entropy: 0, remediation: String(r.fix_text || 'Apply STIG fix.').slice(0, 160), status: 'Open', ts: new Date().toISOString() })) n++; } }); });
+          } catch (err) { toast('Invalid STIG JSON.', 'error'); return; }
+        } else {
+          const doc = new DOMParser().parseFromString(txt, 'application/xml');
+          Array.from(doc.querySelectorAll('VULN')).forEach(function (v) {
+            if (((v.querySelector('STATUS') || {}).textContent || '') === 'Open') {
+              if (addCase({ id: uid(), module: 'ShieldGrid', ruleId: 'stig', title: 'STIG Open Finding', severity: 'High', location: f.name, evidence: ((v.querySelector('FINDING_DETAILS') || {}).textContent || 'Open check').slice(0, 140), entropy: 0, remediation: 'Apply STIG remediation.', status: 'Open', ts: new Date().toISOString() })) n++;
+            }
+          });
+          Array.from(doc.querySelectorAll('rule-result')).forEach(function (rr) {
+            if (((rr.querySelector('result') || {}).textContent || '') === 'fail') {
+              if (addCase({ id: uid(), module: 'ShieldGrid', ruleId: rr.getAttribute('idref') || 'xccdf', title: 'Compliance Failed Rule: ' + (rr.getAttribute('idref') || 'rule'), severity: 'Medium', location: f.name, evidence: 'XCCDF result: fail', entropy: 0, remediation: 'Apply compliance fix.', status: 'Open', ts: new Date().toISOString() })) n++;
+            }
+          });
+        }
+        document.getElementById('stig-status').textContent = 'Imported ' + n + ' open items from ' + f.name + '.';
+        saveState(); renderAll(); toast('Imported ' + n + ' checklist findings.', 'success');
+        e.target.value = '';
+      });
+      document.getElementById('attack-matrix-grid').addEventListener('click', function (e) {
+        const t = e.target.closest('.att-tile'); if (!t) return;
+        const id = t.getAttribute('data-tid'), ord = ['none', 'covered', 'partial', 'gap'];
+        state.attackCoverage[id] = ord[(ord.indexOf(state.attackCoverage[id] || 'none') + 1) % ord.length];
+        saveState(); renderAttackMatrix();
+      });
+
+
+      // CaseBook & Modals
+      document.getElementById('cb-search').addEventListener('input', function (e) { state.filters.search = e.target.value; renderCaseBook(); });
+      document.getElementById('cb-sev').addEventListener('change', function (e) { state.filters.sev = e.target.value; renderCaseBook(); });
+      document.getElementById('cb-mod').addEventListener('change', function (e) { state.filters.mod = e.target.value; renderCaseBook(); });
+      document.getElementById('cb-status').addEventListener('change', function (e) { state.filters.status = e.target.value; renderCaseBook(); });
+      document.getElementById('casebook-tbody').addEventListener('change', function (e) {
+        if (!e.target.classList.contains('cb-status-sel')) return;
+        const c = state.cases.find(function (x) { return x.id === e.target.getAttribute('data-id'); });
+        if (c) { c.status = e.target.value; saveState(); renderBridge(); }
+      });
+      document.getElementById('casebook-tbody').addEventListener('click', function (e) {
+        const b = e.target.closest('.cb-del-btn'); if (!b) return;
+        state.cases = state.cases.filter(function (x) { return x.id !== b.getAttribute('data-id'); });
+        saveState(); renderAll(); toast('Removed finding.', 'success');
+      });
+      document.getElementById('btn-exp-json').addEventListener('click', function () {
+        const cm = { covered: '#009E73', partial: '#E69F00', gap: '#D55E00' };
+        const attackTechniques = [];
+        ATTACK_MATRIX.forEach(function (col) {
+          col.items.forEach(function (t) {
+            const st = state.attackCoverage[t.id] || 'unmapped';
+            attackTechniques.push({ tactic: col.tactic, techniqueID: t.id, name: t.name, status: st, color: cm[st] || null });
+          });
+        });
+        const unified = {
+          app: 'CobaltVane',
+          generatedAt: new Date().toISOString(),
+          cases: state.cases,
+          hosts: state.hosts,
+          postureControls: POSTURE_CONTROLS.map(function (c) { return { id: c.id, domain: c.domain, title: c.title, verified: !!state.postureChecked[c.id] }; }),
+          attackCoverageMatrix: {
+            name: 'CobaltVane Coverage',
+            versions: { attack: '15', navigator: '5.1', layer: '4.5' },
+            domain: 'enterprise-attack',
+            techniques: attackTechniques
+          }
+        };
+        downloadFile('cobaltvane-full-report.json', JSON.stringify(unified, null, 2), 'application/json');
+        toast('Exported unified JSON (Findings, IoT Devices, Posture & ATT&CK Matrix).', 'success');
+      });
+      document.getElementById('btn-exp-csv').addEventListener('click', function () {
+        const hdr = ['Severity', 'Module', 'Title', 'Location', 'Status', 'Evidence', 'Remediation'];
+        const rows = state.cases.map(function (c) { return [c.severity, c.module, c.title, c.location, c.status, c.evidence, c.remediation].map(function (x) { return '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"'; }).join(','); });
+        downloadFile('cobaltvane-casebook.csv', [hdr.join(',')].concat(rows).join('\n'), 'text/csv');
+        toast('Exported CSV.', 'success');
+      });
+
+      const mCase = document.getElementById('modal-case');
+      document.getElementById('btn-add-case').addEventListener('click', function () { mCase.classList.add('open'); });
+      document.getElementById('btn-cancel-case').addEventListener('click', function () { mCase.classList.remove('open'); });
+      document.getElementById('btn-save-case').addEventListener('click', function () {
+        const t = document.getElementById('mc-title').value.trim(); if (!t) { toast('Enter a title.', 'warn'); return; }
+        state.cases.unshift({ id: uid(), module: 'Manual', ruleId: 'manual', title: t, severity: document.getElementById('mc-sev').value, location: document.getElementById('mc-loc').value.trim() || 'Unspecified', evidence: document.getElementById('mc-detail').value.trim() || 'Manual entry', entropy: 0, remediation: 'Review and remediate.', status: 'Open', ts: new Date().toISOString() });
+        document.getElementById('mc-title').value = ''; document.getElementById('mc-loc').value = ''; document.getElementById('mc-detail').value = '';
+        mCase.classList.remove('open'); saveState(); renderAll(); toast('Manual alert saved.', 'success');
+      });
+
+      const mReset = document.getElementById('modal-reset');
+      document.getElementById('btn-open-reset').addEventListener('click', function () { mReset.classList.add('open'); });
+      document.getElementById('btn-cancel-reset').addEventListener('click', function () { mReset.classList.remove('open'); });
+      document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+        state.cases = []; state.vaultFindings = []; state.codeFindings = []; state.hosts = []; state.selectedHostIp = null; state.ghostFiles = []; state.iocItems = []; state.mlFindings = []; state.pktAlerts = []; state.pktTalkers = []; state.postureChecked = {}; state.attackCoverage = {};
+        document.getElementById('vault-paste').value = ''; document.getElementById('code-paste').value = '';
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        mReset.classList.remove('open'); renderAll(); toast('CobaltVane reset.', 'success');
+      });
+
+      loadState();
+      applyTheme(state.theme);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
