@@ -451,7 +451,6 @@
       max-height: 220px;
     }
 
-    /* When native AdMob banner sits at very bottom (margin: 0), lift bottom nav cleanly above it */
     body.has-bottom-banner { padding-bottom: 152px; }
     body.has-bottom-banner .bottom-nav { bottom: 62px; }
     body.has-bottom-banner .toast-container { bottom: 140px; }
@@ -461,16 +460,22 @@
     /* Print to PDF Report Styling */
     #print-report-sheet { display: none; }
 
+    @page {
+      size: letter portrait;
+      margin: 0.55in;
+    }
+
     @media print {
-      body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
+      html, body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
       .topbar, .bottom-nav, .action-strip, .view-panel, .modal-backdrop, .toast-container { display: none !important; }
-      #print-report-sheet { display: block !important; font-family: Arial, sans-serif; color: #0f172a; }
-      #print-report-sheet h1 { font-size: 20pt; margin-bottom: 4pt; }
-      #print-report-sheet .pr-meta { font-size: 10pt; color: #475569; margin-bottom: 14pt; }
-      #print-report-sheet h2 { font-size: 13pt; margin: 14pt 0 6pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 3pt; }
-      #print-report-sheet table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 12pt; }
-      #print-report-sheet th, #print-report-sheet td { border: 1px solid #cbd5e1; padding: 5pt 6pt; text-align: left; vertical-align: top; color: #0f172a; }
-      #print-report-sheet th { background: #f1f5f9 !important; }
+      #print-report-sheet { display: block !important; font-family: Arial, sans-serif; color: #0f172a; padding: 8pt 12pt; box-sizing: border-box; width: 100%; }
+      #print-report-sheet h1 { font-size: 17pt; margin-bottom: 4pt; }
+      #print-report-sheet .pr-meta { font-size: 9pt; color: #475569; margin-bottom: 12pt; }
+      #print-report-sheet h2 { font-size: 12pt; margin: 12pt 0 6pt; border-bottom: 1px solid #cbd5e1; padding-bottom: 3pt; page-break-after: avoid; }
+      #print-report-sheet table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 12pt; }
+      #print-report-sheet th, #print-report-sheet td { border: 1px solid #cbd5e1; padding: 4pt 5pt; text-align: left; vertical-align: top; color: #0f172a; word-wrap: break-word; overflow-wrap: anywhere; }
+      #print-report-sheet th { background: #f1f5f9 !important; font-size: 7.5pt; }
+      #print-report-sheet tr { page-break-inside: avoid; }
     }
 
     @media (max-width: 820px) {
@@ -624,12 +629,10 @@
           </div>
         </div>
 
-        <button class="btn btn-primary btn-lg" id="btn-vault-phone" style="margin-bottom: 12px;">Scan Phone Storage (1-Tap)</button>
-        <input type="file" id="input-vault-folder" class="hidden-input" webkitdirectory multiple>
+        <button class="btn btn-primary btn-lg" id="btn-vault-phone" style="margin-bottom: 12px;">Select Device Files to Scan</button>
         <input type="file" id="input-vault-files" class="hidden-input" multiple>
 
         <div class="controls-row">
-          <button class="btn btn-sm" id="btn-vault-files">Pick Individual Files</button>
           <label class="checkbox-label"><input type="checkbox" id="opt-redact" checked><span>Redact secrets</span></label>
           <div class="slider-wrap">
             <span>Entropy:</span>
@@ -744,11 +747,9 @@
           </div>
         </div>
         <div class="controls-row">
-          <button class="btn btn-primary" id="btn-code-folder">Select Source Folder</button>
-          <button class="btn" id="btn-code-files">Select Source Files</button>
-          <input type="file" id="input-code-folder" class="hidden-input" webkitdirectory multiple>
+          <button class="btn btn-primary" id="btn-code-files">Select Source Files</button>
           <input type="file" id="input-code-files" class="hidden-input" multiple>
-          <span id="code-queue-status" style="font-size: 0.8rem; color: var(--text-muted);">No source files queued.</span>
+          <span id="code-queue-status" style="font-size: 0.8rem; color: var(--text-muted);">No source files queued (long-press in file picker to select multiple).</span>
         </div>
         <textarea id="code-paste" class="textarea" placeholder="Paste source code here to audit..."></textarea>
         <div class="btn-group">
@@ -794,12 +795,7 @@
           <div class="card-title">Metadata Audit Results</div>
           <span class="badge badge-blue" id="ghost-count-badge">0 files</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Risk</th><th>File</th><th>Format</th><th>Extracted Metadata</th><th>Leak Flags</th></tr></thead>
-            <tbody id="ghost-tbody"><tr><td colspan="5" class="empty-state">No files audited yet.</td></tr></tbody>
-          </table>
-        </div>
+        <div id="ghost-cards-list"><div class="empty-state">No files audited yet.</div></div>
       </div>
     </section>
 
@@ -846,14 +842,17 @@
           <div id="ml-results-box" class="inspector-box" style="margin-bottom: 14px;">
             <div style="font-size:0.81rem;color:var(--text-secondary);">Upload a local ML model file to inspect its binary serialization opcodes safely on-device.</div>
           </div>
-          <button class="btn btn-success btn-sm" id="btn-ml-send" style="margin-bottom: 16px;">Send Model Alerts to CaseBook</button>
+          <button class="btn btn-success btn-sm" id="btn-ml-send">Send Model Alerts to CaseBook</button>
+        </div>
+      </div>
 
-          <div class="card-header" style="margin-top: 4px;">
-            <div>
-              <div class="card-title">Lookalike Domain Guard &amp; Quick Crypto</div>
-              <div class="card-subtitle">Generate typosquatting watchlists, strong passphrases, or file SHA-256</div>
-            </div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Lookalike Domain Guard &amp; Quick Crypto</div>
+            <div class="card-subtitle">Generate typosquatting watchlists, strong passphrases, or file SHA-256</div>
           </div>
+        </div>
           <div class="controls-row">
             <input type="text" id="domain-input" class="input-sm" placeholder="Domain to protect (e.g., example.org)" style="flex:1;">
             <button class="btn btn-sm btn-primary" id="btn-domain-gen">Check Lookalikes</button>
@@ -1864,24 +1863,25 @@
       }
 
       async function downloadFile(name, content, mime) {
+        const isBin = content instanceof Uint8Array;
+        const b64 = isBin ? bytesToBase64(content) : bytesToBase64(new TextEncoder().encode(String(content)));
+        // 1st priority on Android APK: Native File Manager "Save As" picker (ACTION_CREATE_DOCUMENT)
+        if (window.AndroidSave && typeof window.AndroidSave.saveFile === 'function') {
+          window.AndroidSave.saveFile(name, mime || 'application/octet-stream', b64);
+          return;
+        }
+        // Fallback: Capacitor Filesystem direct write to Documents/CobaltVane/
         const cap = window.Capacitor && window.Capacitor.Plugins;
         if (cap && cap.Filesystem) {
           try {
-            const isBin = content instanceof Uint8Array;
-            const opts = {
+            await cap.Filesystem.writeFile({
               path: 'CobaltVane/' + name,
-              data: isBin ? bytesToBase64(content) : String(content),
+              data: isBin ? b64 : String(content),
               directory: 'DOCUMENTS',
+              encoding: isBin ? undefined : 'utf8',
               recursive: true
-            };
-            if (!isBin) opts.encoding = 'utf8';
-            const res = await cap.Filesystem.writeFile(opts);
+            });
             toast('Saved to Documents/CobaltVane/' + name, 'success');
-            if (cap.Share && res && res.uri) {
-              try {
-                await cap.Share.share({ title: name, url: res.uri, dialogTitle: 'Save or Share ' + name });
-              } catch (se) {}
-            }
             return;
           } catch (err) {
             toast('Save failed: ' + (err && err.message ? err.message : 'storage error'), 'error');
@@ -2022,11 +2022,16 @@
 
       function renderGhostTrace() {
         document.getElementById('ghost-count-badge').textContent = state.ghostFiles.length + ' files';
-        document.getElementById('ghost-tbody').innerHTML = state.ghostFiles.length ? state.ghostFiles.map(function (g) {
-          const metaHtml = Object.keys(g.meta || {}).map(function (k) { return '<div><strong style="color:var(--text-secondary)">' + esc(k) + ':</strong> <span class="mono">' + esc(g.meta[k]) + '</span></div>'; }).join('') || '<span style="color:var(--text-muted)">Clean</span>';
-          const flHtml = (g.flags || []).map(function (f) { return '<span class="badge badge-high" style="margin:2px 3px 2px 0;">◆ ' + esc(f) + '</span>'; }).join('') || '<span class="badge badge-safe">✓ Clean</span>';
-          return '<tr><td>' + sevBadge(g.risk) + '</td><td class="mono"><strong>' + esc(g.file) + '</strong></td><td><span class="badge badge-slate">' + esc(g.fmt) + '</span></td><td>' + metaHtml + '</td><td>' + flHtml + '</td></tr>';
-        }).join('') : '<tr><td colspan="5" class="empty-state">No files audited yet.</td></tr>';
+        document.getElementById('ghost-cards-list').innerHTML = state.ghostFiles.length ? state.ghostFiles.map(function (g) {
+          const metaHtml = Object.keys(g.meta || {}).map(function (k) { return '<div style="margin-bottom:3px;"><strong style="color:var(--text-secondary)">' + esc(k) + ':</strong> <span class="mono">' + esc(g.meta[k]) + '</span></div>'; }).join('') || '<span style="color:var(--text-muted)">No embedded metadata fields found</span>';
+          const flHtml = (g.flags || []).map(function (f) { return '<span class="badge badge-high" style="margin:2px 4px 2px 0;">◆ ' + esc(f) + '</span>'; }).join('') || '<span class="badge badge-safe">✓ Clean</span>';
+          return '<div class="inspector-box" style="margin-bottom:10px;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<div class="btn-group" style="gap:6px;">' + sevBadge(g.risk) + '<span class="badge badge-slate">' + esc(g.fmt) + '</span></div>' +
+            '<div>' + flHtml + '</div></div>' +
+            '<div class="mono" style="font-weight:700;font-size:0.83rem;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);word-break:break-all;">' + esc(g.file) + '</div>' +
+            '<div style="font-size:0.8rem;">' + metaHtml + '</div></div>';
+        }).join('') : '<div class="empty-state">No files audited yet.</div>';
       }
 
       function renderPacketPulse() {
@@ -2374,14 +2379,7 @@
       // VaultWatch
       document.getElementById('opt-entropy').addEventListener('input', function (e) { document.getElementById('opt-entropy-val').textContent = e.target.value; });
       document.getElementById('btn-vault-phone').addEventListener('click', function () {
-        if (window.AndroidBridge && typeof window.AndroidBridge.scanDeviceStorage === 'function') window.AndroidBridge.scanDeviceStorage();
-        else document.getElementById('input-vault-folder').click();
-      });
-      document.getElementById('btn-vault-files').addEventListener('click', function () { document.getElementById('input-vault-files').click(); });
-      document.getElementById('input-vault-folder').addEventListener('change', async function (e) {
-        state.vaultQueue = await readFiles(e.target.files, 400);
-        document.getElementById('vault-queue-status').textContent = state.vaultQueue.length + ' device file(s) loaded — running scan...';
-        runVaultWatch();
+        document.getElementById('input-vault-files').click();
       });
       document.getElementById('input-vault-files').addEventListener('change', async function (e) {
         state.vaultQueue = await readFiles(e.target.files, 200);
@@ -2459,12 +2457,7 @@
       });
 
       // CodeShield
-      document.getElementById('btn-code-folder').addEventListener('click', function () { document.getElementById('input-code-folder').click(); });
       document.getElementById('btn-code-files').addEventListener('click', function () { document.getElementById('input-code-files').click(); });
-      document.getElementById('input-code-folder').addEventListener('change', async function (e) {
-        state.codeQueue = await readFiles(e.target.files, 200);
-        document.getElementById('code-queue-status').textContent = state.codeQueue.length + ' file(s) queued.';
-      });
       document.getElementById('input-code-files').addEventListener('change', async function (e) {
         state.codeQueue = await readFiles(e.target.files, 150);
         document.getElementById('code-queue-status').textContent = state.codeQueue.length + ' file(s) queued.';
@@ -2768,9 +2761,7 @@
         try {
           await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.interstitialId, isTesting: ADMOB_CONFIG.isTesting });
           interstitialReady = true;
-        } catch (e) {
-          interstitialReady = false;
-        }
+        } catch (e) { interstitialReady = false; }
       }
 
       async function initAdMob() {
