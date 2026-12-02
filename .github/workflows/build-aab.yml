@@ -49,13 +49,15 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Configure SDK 24/36, System Bar Insets, AdMob App ID & Icons
+      - name: Configure SDK 24/36, Adaptive Icon, System Bar Insets & Native PrintManager PDF
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
           sed -i 's/minSdkVersion = .*/minSdkVersion = 24/' android/variables.gradle
           sed -i 's/compileSdkVersion = .*/compileSdkVersion = 36/' android/variables.gradle
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 36/' android/variables.gradle
+          rm -f android/app/src/main/res/drawable*/ic_launcher_foreground.*
+          cp -r store-assets/android-icons/mipmap-* android/app/src/main/res/
           python3 - << 'PY'
           import os
           app_id = os.environ.get("ADMOB_APP_ID", "").strip() or "ca-app-pub-3940256099942544~3347511713"
@@ -66,11 +68,21 @@ jobs:
               s = s.replace("</application>", meta, 1)
               open(m_path, "w", encoding="utf-8").write(s)
 
+          bg_xml = '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#09111F</color>\n</resources>\n'
+          os.makedirs("android/app/src/main/res/values", exist_ok=True)
+          open("android/app/src/main/res/values/ic_launcher_background.xml", "w", encoding="utf-8").write(bg_xml)
+
           java_lines = [
               "package io.github.aaroncav2.cobaltvane;",
               "",
+              "import android.content.Context;",
               "import android.os.Bundle;",
+              "import android.print.PrintAttributes;",
+              "import android.print.PrintDocumentAdapter;",
+              "import android.print.PrintManager;",
               "import android.view.View;",
+              "import android.webkit.JavascriptInterface;",
+              "import android.webkit.WebView;",
               "import androidx.core.graphics.Insets;",
               "import androidx.core.view.ViewCompat;",
               "import androidx.core.view.WindowInsetsCompat;",
@@ -88,13 +100,30 @@ jobs:
               "                return WindowInsetsCompat.CONSUMED;",
               "            });",
               "        }",
+              "        if (getBridge() != null && getBridge().getWebView() != null) {",
+              "            getBridge().getWebView().addJavascriptInterface(new PrintBridge(), \"AndroidPrint\");",
+              "        }",
+              "    }",
+              "",
+              "    private class PrintBridge {",
+              "        @JavascriptInterface",
+              "        public void printPage(final String jobName) {",
+              "            runOnUiThread(() -> {",
+              "                WebView wv = getBridge() != null ? getBridge().getWebView() : null;",
+              "                if (wv == null) return;",
+              "                PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);",
+              "                if (pm == null) return;",
+              "                String name = (jobName != null && !jobName.isEmpty()) ? jobName : \"CobaltVane_Report\";",
+              "                PrintDocumentAdapter adapter = wv.createPrintDocumentAdapter(name);",
+              "                pm.print(name, adapter, new PrintAttributes.Builder().build());",
+              "            });",
+              "        }",
               "    }",
               "}",
           ]
           main_act = "android/app/src/main/java/io/github/aaroncav2/cobaltvane/MainActivity.java"
           open(main_act, "w", encoding="utf-8").write("\n".join(java_lines) + "\n")
           PY
-          cp -r store-assets/android-icons/mipmap-* android/app/src/main/res/
           chmod +x android/gradlew
 
       - name: Build Debug APK
