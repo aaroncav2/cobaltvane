@@ -49,7 +49,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Configure SDK versions (minSdk 24 / targetSdk 36), AdMob App ID & icons
+      - name: Configure SDK 24/36, Android 15/16 System Bar Insets, AdMob App ID & Icons
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
@@ -65,6 +65,34 @@ jobs:
               meta = f'        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>\n    </application>'
               s = s.replace("</application>", meta, 1)
               open(m_path, "w", encoding="utf-8").write(s)
+
+          # Apply Android 15/16 edge-to-edge WindowInsets padding in MainActivity.java
+          main_act = "android/app/src/main/java/io/github/aaroncav2/cobaltvane/MainActivity.java"
+          java_code = """package io.github.aaroncav2.cobaltvane;
+
+import android.os.Bundle;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
+                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+        }
+    }
+}
+"""
+          open(main_act, "w", encoding="utf-8").write(java_code)
           PY
           cp -r store-assets/android-icons/mipmap-* android/app/src/main/res/
           chmod +x android/gradlew
