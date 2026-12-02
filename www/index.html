@@ -554,14 +554,14 @@
           <div class="kpi-meta">Priority fixes</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Home IoT Devices</div>
+          <div class="kpi-label">Mapped Devices</div>
           <div class="kpi-value" id="kpi-assets" style="color: var(--accent);">0</div>
-          <div class="kpi-meta" id="kpi-iot-meta">0 smart IoT · 0 risky</div>
+          <div class="kpi-meta" id="kpi-iot-meta">0 segmented · 0 risky</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Hardening Score</div>
-          <div class="kpi-value" id="kpi-posture" style="color: var(--safe);">0%</div>
-          <div class="kpi-meta" id="kpi-posture-meta">0 / 12 verified</div>
+          <div class="kpi-label">ATT&amp;CK Mapped</div>
+          <div class="kpi-value" id="kpi-posture" style="color: var(--safe);">0 / 12</div>
+          <div class="kpi-meta" id="kpi-posture-meta">0 covered · 0 gaps</div>
         </div>
       </div>
 
@@ -591,7 +591,7 @@
             <div class="module-card">
               <div>
                 <h3>NetSonar</h3>
-                <p>Maps Home IoT devices from Nmap XML or PCAPdroid .pcap captures with anomaly ranking.</p>
+                <p>Maps network devices from Nmap XML or PCAPdroid .pcap captures with anomaly ranking.</p>
               </div>
               <button class="btn btn-sm btn-primary" data-jump="netsonar">Open NetSonar</button>
             </div>
@@ -619,7 +619,7 @@
             <div class="module-card">
               <div>
                 <h3>ShieldGrid</h3>
-                <p>Home &amp; network hardening checklist, STIG/XCCDF import, and ATT&amp;CK coverage matrix.</p>
+                <p>STIG / XCCDF compliance import and ATT&amp;CK coverage matrix.</p>
               </div>
               <button class="btn btn-sm btn-primary" data-jump="posture">Open ShieldGrid</button>
             </div>
@@ -652,7 +652,7 @@
           </div>
           <div class="btn-group">
             <button class="btn btn-sm" id="btn-vault-import">Import JSON / SARIF</button>
-            <input type="file" id="input-vault-import" class="hidden-input" accept=".json,.sarif">
+            <input type="file" id="input-vault-import" class="hidden-input">
           </div>
         </div>
 
@@ -689,7 +689,7 @@
     <!-- 3. NETSONAR -->
     <section id="view-netsonar" class="view-panel">
       <div class="callout">
-        <strong>NetSonar (Home IoT Mapper):</strong> Analyzes <strong>Nmap / Zenmap XML</strong> scans and <strong>PCAPdroid (<code>.pcap</code> / <code>.pcapng</code>)</strong> captures to rank risky Home IoT devices (cameras, smart plugs, routers, NAS, smart TVs, hubs) using an on-device Isolation Forest anomaly scorer.
+        <strong>NetSonar (Topology Mapper):</strong> Analyzes <strong>Nmap / Zenmap XML</strong> scans and <strong>PCAPdroid (<code>.pcap</code> / <code>.pcapng</code>)</strong> captures to map and rank network devices using an on-device Isolation Forest anomaly scorer.
       </div>
 
       <details class="guide-box">
@@ -705,47 +705,52 @@
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Load Home IoT Network Data</div>
+            <div class="card-title">Load Network Data</div>
             <div class="card-subtitle">Accepts Nmap/Zenmap <code>.xml</code> and PCAPdroid <code>.pcap</code> / <code>.pcapng</code></div>
           </div>
           <div class="btn-group">
-            <button class="btn btn-primary" id="btn-net-xml">Upload Nmap XML</button>
-            <button class="btn btn-primary" id="btn-net-pcap">Upload PCAPdroid .pcap</button>
+            <button class="btn btn-primary" id="btn-net-xml">Pick Nmap XML</button>
+            <button class="btn btn-primary" id="btn-net-pcap">Pick PCAPdroid .pcap</button>
             <button class="btn btn-success" id="btn-net-promote">Send Risky Devices to CaseBook</button>
-            <input type="file" id="input-net-xml" class="hidden-input" accept=".xml" multiple>
-            <input type="file" id="input-net-pcap" class="hidden-input" accept=".pcap,.pcapng,.cap">
+            <input type="file" id="input-net-xml" class="hidden-input" multiple>
+            <input type="file" id="input-net-pcap" class="hidden-input">
           </div>
         </div>
         <div class="controls-row" style="margin-bottom: 6px;">
-          <input type="text" id="net-search" class="input-sm" placeholder="Filter by IP, device name, port, or IoT protocol..." style="flex:1;min-width:180px;">
+          <input type="text" id="net-search" class="input-sm" placeholder="Filter by IP, device name, port, or service..." style="flex:1;min-width:180px;">
           <span class="badge badge-blue" id="net-summary-badge">0 devices</span>
         </div>
         <div style="font-size: 0.77rem; color: var(--text-secondary);">
-          <strong>How filtering works:</strong> Live matches any text across IP addresses, hostnames, device types, open port numbers, and IoT protocol labels. Try typing <code>554</code> or <code>rtsp</code> (cameras), <code>1883</code> or <code>mqtt</code> (smart plugs/sensors), <code>8123</code> (smart hubs), <code>8008</code> or <code>cast</code> (smart TVs), <code>23</code> or <code>telnet</code> (legacy admin), or <code>1900</code> / <code>upnp</code> (routers &amp; media).
+          <strong>How filtering works:</strong> Live matches any text across IP addresses, hostnames, device types, open port numbers, and service labels. Try typing <code>554</code> or <code>rtsp</code> (cameras), <code>1883</code> or <code>mqtt</code> (smart plugs/sensors), <code>8123</code> (smart hubs), <code>8008</code> or <code>cast</code> (smart TVs), <code>23</code> or <code>telnet</code> (legacy admin), or <code>1900</code> / <code>upnp</code> (routers &amp; media).
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">Home IoT Topology Map</div>
-            <div class="card-subtitle">Dashed Magenta = Smart IoT · Solid Vermilion = High-Risk · Tap any device to inspect</div>
+            <div class="card-title">Topology Map</div>
+            <div class="card-subtitle">Pinch with two fingers or use + / − to zoom · Drag boxes to arrange · Drag background to pan · Tap a box to inspect</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-sm" id="btn-topo-zoom-out" aria-label="Zoom Out">−</button>
+            <button class="btn btn-sm" id="btn-topo-reset">Reset View</button>
+            <button class="btn btn-sm" id="btn-topo-zoom-in" aria-label="Zoom In">+</button>
           </div>
         </div>
-        <div class="topo-wrap" id="net-topo-container">
-          <div class="empty-state">Upload an Nmap XML or PCAPdroid .pcap file to map your Home IoT network.</div>
+        <div class="topo-wrap" id="net-topo-container" style="touch-action:none;user-select:none;min-height:280px;overflow:hidden;position:relative;">
+          <div class="empty-state">Pick an Nmap XML or PCAPdroid .pcap file to build your topology map.</div>
         </div>
       </div>
 
       <div class="grid-main-side">
         <div class="card">
-          <div class="card-header"><div class="card-title">Ranked Home Devices</div></div>
+          <div class="card-header"><div class="card-title">Ranked Network Devices</div></div>
           <div id="net-tbody"><div class="empty-state">No devices mapped yet.</div></div>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title">Device Inspector</div></div>
           <div id="net-inspector" class="inspector-box">
-            <div class="empty-state">Tap a device in the map or table to inspect open ports and IoT protocols.</div>
+            <div class="empty-state">Tap a device in the map or list to inspect open ports and services.</div>
           </div>
         </div>
       </div>
@@ -797,7 +802,7 @@
           <div class="btn-group">
             <button class="btn btn-primary" id="btn-ghost-upload">Select Local Files</button>
             <button class="btn btn-success" id="btn-ghost-promote">Send Leaks to CaseBook</button>
-            <input type="file" id="input-ghost-files" class="hidden-input" accept=".pdf,.docx,.xlsx,.pptx,.jpg,.jpeg,.png,.bmp,.html,.htm,.svg,.xml,.txt" multiple>
+            <input type="file" id="input-ghost-files" class="hidden-input" multiple>
           </div>
         </div>
         <div id="ghost-status" style="font-size: 0.8rem; color: var(--text-secondary);">Select PDF, Office, or image files from your device to audit.</div>
@@ -825,8 +830,8 @@
               <div class="card-subtitle">Pulls IPs, URLs, domains, CVEs, and MD5/SHA hashes from logs or reports</div>
             </div>
             <div class="btn-group">
-              <button class="btn btn-sm btn-primary" id="btn-ioc-upload">Upload Log / Report</button>
-              <input type="file" id="input-ioc-file" class="hidden-input" accept=".txt,.log,.csv,.json,.xml,.md">
+              <button class="btn btn-sm btn-primary" id="btn-ioc-upload">Pick File</button>
+              <input type="file" id="input-ioc-file" class="hidden-input">
             </div>
           </div>
           <textarea id="ioc-paste" class="textarea" placeholder="Paste threat advisory, firewall log, or email headers here..."></textarea>
@@ -847,12 +852,12 @@
               <div class="card-subtitle">Detects unsafe pickle / code-execution opcodes in <code>.pkl</code>, <code>.pt</code>, <code>.pth</code>, <code>.joblib</code></div>
             </div>
             <div class="btn-group">
-              <button class="btn btn-sm btn-primary" id="btn-ml-upload">Scan Model File</button>
-              <input type="file" id="input-ml-file" class="hidden-input" accept=".pkl,.pickle,.pt,.pth,.ckpt,.joblib,.bin">
+              <button class="btn btn-sm btn-primary" id="btn-ml-upload">Pick Model File</button>
+              <input type="file" id="input-ml-file" class="hidden-input">
             </div>
           </div>
           <div id="ml-results-box" class="inspector-box" style="margin-bottom: 14px;">
-            <div style="font-size:0.81rem;color:var(--text-secondary);">Upload a local ML model file to inspect its binary serialization opcodes safely on-device.</div>
+            <div style="font-size:0.81rem;color:var(--text-secondary);">Pick a local ML model file (.pkl, .pt, .pth, .joblib, .bin) to inspect its binary serialization opcodes safely on-device.</div>
           </div>
           <button class="btn btn-success btn-sm" id="btn-ml-send">Send Model Alerts to CaseBook</button>
         </div>
@@ -895,7 +900,7 @@
           <div class="btn-group">
             <button class="btn btn-primary" id="btn-pkt-upload">Upload PCAPdroid / Capture</button>
             <button class="btn btn-success" id="btn-pkt-promote">Send Alerts to CaseBook</button>
-            <input type="file" id="input-pkt-file" class="hidden-input" accept=".pcap,.pcapng,.cap,.csv,.json,.xml">
+            <input type="file" id="input-pkt-file" class="hidden-input">
           </div>
         </div>
         <div id="pkt-stats" style="font-size: 0.81rem; color: var(--text-secondary);">Upload a PCAPdroid capture or Traffic CSV to dissect packets on-device.</div>
@@ -920,40 +925,35 @@
     <!-- 7. SHIELDGRID -->
     <section id="view-posture" class="view-panel">
       <div class="callout">
-        <strong>ShieldGrid:</strong> Track Home IoT &amp; Blue Team hardening controls, import <strong>STIG (<code>.ckl</code>/<code>.cklb</code>)</strong> or <strong>XCCDF Compliance XML</strong> checklists, and map defensive coverage on the <strong>ATT&amp;CK Matrix</strong>.
+        <strong>ShieldGrid:</strong> Import <strong>STIG (<code>.ckl</code>/<code>.cklb</code>)</strong> or <strong>XCCDF Compliance XML</strong> checklists and map your defensive coverage on the <strong>ATT&amp;CK Matrix</strong>.
       </div>
-      <div class="grid-main-side">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Hardening Baseline &amp; Checklist Import</div>
-              <div class="card-subtitle">Verify controls or import STIG / XCCDF checklists</div>
-            </div>
-            <div class="btn-group">
-              <button class="btn btn-primary btn-sm" id="btn-stig-import">Import STIG / XCCDF</button>
-              <button class="btn btn-success btn-sm" id="btn-posture-promote">Send Gaps to CaseBook</button>
-              <input type="file" id="input-stig-file" class="hidden-input" accept=".ckl,.cklb,.xml,.json">
-            </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">STIG / XCCDF Checklist Import</div>
+            <div class="card-subtitle">Import open compliance findings and send them to CaseBook</div>
           </div>
-          <div id="stig-status" style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;"></div>
-          <div id="stig-results-box" style="margin-bottom: 12px;"></div>
-          <div id="posture-list"></div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" id="btn-stig-import">Import STIG / XCCDF</button>
+            <button class="btn btn-success btn-sm" id="btn-posture-promote">Send STIG Findings to CaseBook</button>
+            <input type="file" id="input-stig-file" class="hidden-input">
+          </div>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title">Domain Readiness</div></div>
-          <div id="posture-domains" class="inspector-box"></div>
-        </div>
+        <div id="stig-status" style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 8px;">Import a .ckl, .cklb, or XCCDF .xml file to view open findings here.</div>
+        <div id="stig-results-box"></div>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div>
             <div class="card-title">ATT&amp;CK Coverage Matrix</div>
-            <div class="card-subtitle">Maps adversary techniques to your local defenses — tap any tile to cycle: ○ Unmapped → ✓ Covered → ◐ Partial → ✕ Gap</div>
+            <div class="card-subtitle">Tap any tile to cycle: ○ Unmapped → ✓ Covered → ◐ Partial → ✕ Gap</div>
           </div>
+          <button class="btn btn-success btn-sm" id="btn-attack-send">Send ATT&amp;CK Matrix to CaseBook</button>
         </div>
         <div style="font-size: 0.79rem; color: var(--text-secondary); margin-bottom: 12px;">
-          <strong>What this does:</strong> Each column represents a stage of an attack (tactic) and each tile is a specific technique. All tiles start <strong>Unmapped</strong>. Mark techniques as <strong>Covered</strong> when you have active prevention or monitoring, <strong>Partial</strong> when controls are incomplete, or <strong>Gap</strong> where defenses are missing. Your matrix is automatically included in the unified <strong>CaseBook JSON export</strong> and the <strong>PDF Export Report</strong>.
+          <strong>What this does:</strong> Each column is an attack stage (tactic) and each tile is a technique. All tiles start <strong>Unmapped</strong>. Mark techniques as <strong>Covered</strong>, <strong>Partial</strong>, or <strong>Gap</strong>, then tap <strong>Send ATT&amp;CK Matrix to CaseBook</strong> — your matrix is also included in the unified <strong>Export JSON</strong> and <strong>Export Report (PDF)</strong>.
         </div>
         <div id="attack-matrix-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;"></div>
       </div>
@@ -1037,7 +1037,7 @@
         </details>
 
         <details class="guide-box">
-          <summary>NetSonar — Home IoT Mapper, Nmap/Zenmap XML &amp; Filter Guide</summary>
+          <summary>NetSonar — Topology Map, Nmap/Zenmap XML &amp; Filter Guide</summary>
           <div class="guide-body">
             <div><strong>Nmap CLI:</strong> Run <code>nmap -sV -O -oX home_iot.xml 192.168.1.0/24</code> (compatible with Nmap <strong>5.x, 6.x, and 7.x</strong> including 7.94–7.96+).</div>
             <div><strong>Zenmap GUI:</strong> Run your scan → click <strong>Scan → Save Scan</strong> → select <strong>Nmap XML Format (*.xml)</strong>.</div>
@@ -1094,7 +1094,7 @@
       <button class="nav-btn" data-tab="codeshield"><span>CodeShield</span><span class="nav-badge" id="badge-code">0</span></button>
       <button class="nav-btn" data-tab="ghosttrace"><span>GhostTrace</span><span class="nav-badge" id="badge-ghost">0</span></button>
       <button class="nav-btn" data-tab="threatlens"><span>ThreatLens</span><span class="nav-badge" id="badge-threat">0</span></button>
-      <button class="nav-btn" data-tab="posture"><span>ShieldGrid</span><span class="nav-badge" id="badge-posture">0%</span></button>
+      <button class="nav-btn" data-tab="posture"><span>ShieldGrid</span><span class="nav-badge" id="badge-posture">0</span></button>
       <button class="nav-btn" data-tab="casebook"><span>CaseBook</span><span class="nav-badge" id="badge-cases">0</span></button>
     </div>
   </nav>
@@ -1146,21 +1146,6 @@
 
       const STORAGE_KEY = 'cobaltvane_mobile_v1';
 
-      const POSTURE_CONTROLS = [
-        { id: 'c1', domain: 'Secrets & Identity', severity: 'Critical', title: 'Zero hardcoded keys or passwords in local files', desc: 'Verified via VaultWatch scan with rotated credentials.' },
-        { id: 'c2', domain: 'Secrets & Identity', severity: 'High', title: 'Unique strong passwords & MFA on router and NAS', desc: 'Default vendor credentials changed on all home devices.' },
-        { id: 'c3', domain: 'Home IoT Network', severity: 'Critical', title: 'Smart IoT devices isolated on Guest / IoT VLAN', desc: 'Cameras, smart plugs, and TVs segmented from phones and laptops.' },
-        { id: 'c4', domain: 'Home IoT Network', severity: 'High', title: 'UPnP, Telnet (23), and remote WAN admin disabled', desc: 'Prevents automatic port forwarding and cleartext management.' },
-        { id: 'c5', domain: 'Home IoT Network', severity: 'High', title: 'IoT firmware & router auto-updates enabled', desc: 'Cameras, hubs, and mesh nodes running current patched firmware.' },
-        { id: 'c6', domain: 'Code Security', severity: 'High', title: 'Static security checks pass before deployment', desc: 'No eval/shell=True/unsafe C buffer functions or SQL concatenation.' },
-        { id: 'c7', domain: 'Code Security', severity: 'Medium', title: 'Strict TLS certificate validation enforced', desc: 'No verify=False overrides or wildcard CORS in apps.' },
-        { id: 'c8', domain: 'Metadata Hygiene', severity: 'Medium', title: 'Shared photos & PDFs scrubbed of EXIF/GPS & paths', desc: 'Verified via GhostTrace before posting or emailing.' },
-        { id: 'c9', domain: 'Traffic Monitoring', severity: 'High', title: 'No cleartext HTTP credentials in PCAPdroid captures', desc: 'Verified via PacketPulse inspection of mobile & IoT traffic.' },
-        { id: 'c10', domain: 'Traffic Monitoring', severity: 'Medium', title: 'Encrypted DNS (DoH/DoT) enabled on router & phone', desc: 'Prevents local DNS snooping and spoofing.' },
-        { id: 'c11', domain: 'Resilience', severity: 'Medium', title: 'Encrypted offline backups verified', desc: 'Key phone/NAS data backed up and restore-tested.' },
-        { id: 'c12', domain: 'Resilience', severity: 'Low', title: 'Unknown Wi-Fi devices audited regularly', desc: 'Home device list reconciled via NetSonar Nmap/PCAP scans.' }
-      ];
-
       const ATTACK_MATRIX = [
         { tactic: 'Initial Access', items: [{ id: 'T1190', name: 'Exploit Public App' }, { id: 'T1133', name: 'External Remote Services' }] },
         { tactic: 'Credential Access', items: [{ id: 'T1552', name: 'Unsecured Credentials' }, { id: 'T1040', name: 'Network Sniffing' }] },
@@ -1184,6 +1169,8 @@
         iocItems: [],
         mlFindings: [],
         stigFindings: [],
+        nodePositions: {},
+        topoView: { zoom: 1, panX: 0, panY: 0 },
         postureChecked: {},
         attackCoverage: {},
         vaultQueue: [],
@@ -1210,6 +1197,7 @@
             });
             if (s.postureChecked && typeof s.postureChecked === 'object') state.postureChecked = s.postureChecked;
             if (s.attackCoverage && typeof s.attackCoverage === 'object') state.attackCoverage = s.attackCoverage;
+            if (s.nodePositions && typeof s.nodePositions === 'object') state.nodePositions = s.nodePositions;
           }
         } catch (e) {}
       }
@@ -1229,7 +1217,8 @@
             mlFindings: state.mlFindings.slice(0, 100),
             stigFindings: state.stigFindings.slice(0, 200),
             postureChecked: state.postureChecked,
-            attackCoverage: state.attackCoverage
+            attackCoverage: state.attackCoverage,
+            nodePositions: state.nodePositions
           }));
         } catch (e) {}
       }
@@ -1825,7 +1814,7 @@
 
         // SEND EVERYTHING FROM ALL 7 MODULES TO CASEBOOK so the Example Report is complete!
         state.hosts.filter(function (h) { return h.score >= 56; }).forEach(function (h) {
-          addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-risk', title: 'High-Risk Home IoT Device (' + h.score + '/100)', severity: h.priority, location: h.ip + (h.hostname ? ' (' + h.hostname + ')' : ''), evidence: 'Open ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Isolate on IoT VLAN, disable Telnet/UPnP, and update firmware.', status: 'Open', ts: new Date().toISOString() });
+          addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-risk', title: 'High-Risk Network Device (' + h.score + '/100)', severity: h.priority, location: h.ip + (h.hostname ? ' (' + h.hostname + ')' : ''), evidence: 'Open ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Isolate on a segmented VLAN, disable Telnet/UPnP, and update firmware.', status: 'Open', ts: new Date().toISOString() });
         });
         state.ghostFiles.forEach(function (g) {
           const ev = Object.keys(g.meta || {}).map(function (k) { return k + '=' + g.meta[k]; }).join('; ');
@@ -1838,9 +1827,9 @@
           addCase({ id: uid(), module: 'ThreatLens', ruleId: 'ioc', title: 'Extracted IOC (' + i.type + ')', severity: i.severity, location: 'sample-ioc-report.txt', evidence: i.value, entropy: 0, remediation: 'Block indicator on router/DNS filter and review local logs.', status: 'Open', ts: new Date().toISOString() });
         });
         state.mlFindings.forEach(addCase);
-        POSTURE_CONTROLS.filter(function (c) { return !state.postureChecked[c.id] && (c.severity === 'Critical' || c.severity === 'High'); }).slice(0, 2).forEach(function (g) {
-          addCase({ id: uid(), module: 'ShieldGrid', ruleId: g.id, title: 'Unverified Control: ' + g.title, severity: g.severity, location: g.domain, evidence: g.desc, entropy: 0, remediation: 'Implement and verify control in ShieldGrid.', status: 'Open', ts: new Date().toISOString() });
-        });
+        state.stigFindings = [{ id: uid(), module: 'ShieldGrid', ruleId: 'V-000001', title: 'STIG Open: Disable Cleartext Management Protocols', severity: 'High', location: 'sample-stig.cklb', evidence: 'Port 23 (Telnet) reachable on 192.0.2.10', entropy: 0, remediation: 'Disable Telnet and enforce encrypted SSHv2.', status: 'Open', ts: new Date().toISOString() }];
+        state.stigFindings.forEach(addCase);
+        addCase({ id: uid(), module: 'ShieldGrid', ruleId: 'T1498', title: 'ATT&CK T1498: IoT Botnet / DoS Abuse (Gap)', severity: 'High', location: 'IoT / Network Impact', evidence: 'Defense status marked as Gap in ATT&CK Coverage Matrix', entropy: 0, remediation: 'Segment IoT devices and monitor outbound anomalies.', status: 'Open', ts: new Date().toISOString() });
 
         saveState(); renderAll();
         toast('Example Drill loaded — all module findings sent to CaseBook (' + state.cases.length + ' total alerts).', 'success');
@@ -1853,7 +1842,7 @@
         }).join('') || '<tr><td colspan="6">No findings logged in CaseBook.</td></tr>';
         const hostRows = state.hosts.map(function (h) {
           return '<tr><td>' + esc(h.ip) + '</td><td>' + esc(h.hostname || h.os) + '</td><td>' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', ') + '</td><td>' + h.score + '/100 (' + esc(h.priority) + ')</td></tr>';
-        }).join('') || '<tr><td colspan="4">No Home IoT devices mapped.</td></tr>';
+        }).join('') || '<tr><td colspan="4">No network devices mapped.</td></tr>';
 
         const attackRows = [];
         ATTACK_MATRIX.forEach(function (col) {
@@ -1867,7 +1856,7 @@
           '<h1>CobaltVane — Blue Team Assessment Report</h1>' +
           '<div class="pr-meta">Generated: ' + esc(new Date().toLocaleString()) + ' | Total Alerts: ' + state.cases.length + ' | Mapped Devices: ' + state.hosts.length + '</div>' +
           '<h2>CaseBook Findings</h2><table><thead><tr><th>Severity</th><th>Module</th><th>Finding &amp; Remediation</th><th>Asset / File</th><th>Evidence</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-          '<h2>Home IoT Device Inventory (NetSonar)</h2><table><thead><tr><th>IP</th><th>Device</th><th>Open Ports</th><th>Risk Score</th></tr></thead><tbody>' + hostRows + '</tbody></table>' +
+          '<h2>Network Device Inventory (NetSonar)</h2><table><thead><tr><th>IP</th><th>Device</th><th>Open Ports</th><th>Risk Score</th></tr></thead><tbody>' + hostRows + '</tbody></table>' +
           '<h2>ATT&amp;CK Coverage Matrix (ShieldGrid)</h2><table><thead><tr><th>Tactic</th><th>Technique ID</th><th>Technique</th><th>Defense Status</th></tr></thead><tbody>' + attackRows.join('') + '</tbody></table>';
         if (window.AndroidPrint && typeof window.AndroidPrint.printPage === 'function') {
           window.AndroidPrint.printPage('CobaltVane_BlueTeam_Report');
@@ -1928,23 +1917,26 @@
         const hi = state.cases.filter(function (c) { return c.severity === 'Critical' || c.severity === 'High'; }).length;
         const iotCnt = state.hosts.filter(function (h) { return h.isIot; }).length;
         const riskyCnt = state.hosts.filter(function (h) { return h.score >= 56; }).length;
-        const chk = POSTURE_CONTROLS.filter(function (c) { return !!state.postureChecked[c.id]; }).length;
-        const pct = Math.round((chk / POSTURE_CONTROLS.length) * 100);
+        let attMapped = 0, attCov = 0, attGap = 0;
+        Object.keys(state.attackCoverage).forEach(function (k) {
+          const st = state.attackCoverage[k];
+          if (st && st !== 'none') { attMapped++; if (st === 'covered') attCov++; if (st === 'gap') attGap++; }
+        });
 
         document.getElementById('kpi-total').textContent = String(tot);
         document.getElementById('kpi-open-meta').textContent = open + ' open · ' + mit + ' mitigated';
         document.getElementById('kpi-high').textContent = String(hi);
         document.getElementById('kpi-assets').textContent = String(state.hosts.length);
-        document.getElementById('kpi-iot-meta').textContent = iotCnt + ' smart IoT · ' + riskyCnt + ' risky';
-        document.getElementById('kpi-posture').textContent = pct + '%';
-        document.getElementById('kpi-posture-meta').textContent = chk + ' / ' + POSTURE_CONTROLS.length + ' verified';
+        document.getElementById('kpi-iot-meta').textContent = iotCnt + ' segmented · ' + riskyCnt + ' risky';
+        document.getElementById('kpi-posture').textContent = attMapped + ' / 12';
+        document.getElementById('kpi-posture-meta').textContent = attCov + ' covered · ' + attGap + ' gaps';
 
         document.getElementById('badge-vault').textContent = String(state.vaultFindings.length);
         document.getElementById('badge-net').textContent = String(state.hosts.length);
         document.getElementById('badge-code').textContent = String(state.codeFindings.length);
         document.getElementById('badge-ghost').textContent = String(state.ghostFiles.length);
         document.getElementById('badge-pkt').textContent = String(state.pktAlerts.length);
-        document.getElementById('badge-posture').textContent = pct + '%';
+        document.getElementById('badge-posture').textContent = String(state.stigFindings.length + attMapped);
         document.getElementById('badge-cases').textContent = String(tot);
 
         const counts = { Critical: 0, High: 0, Medium: 0, Low: 0, Info: 0 };
@@ -1993,36 +1985,43 @@
         const colCrit = isDark ? '#ff7a52' : '#c44600';
 
         if (!state.hosts.length) {
-          topo.innerHTML = '<div class="empty-state">Upload an Nmap XML or PCAPdroid .pcap file to map your Home IoT network.</div>';
+          topo.innerHTML = '<div class="empty-state">Pick an Nmap XML or PCAPdroid .pcap file to build your topology map.</div>';
         } else {
           const core = state.hosts.filter(function (h) { return !h.isIot; });
           const iot = state.hosts.filter(function (h) { return h.isIot; });
-          let svg = '<svg viewBox="0 0 820 220" width="100%" style="max-height:225px;display:block;">';
-          svg += '<rect x="10" y="10" width="380" height="200" rx="10" fill="none" stroke="' + colBlue + '" stroke-width="1.5"/>';
-          svg += '<text x="24" y="30" fill="' + colBlue + '" font-size="11" font-weight="700">■ CORE HOME DEVICES (' + core.length + ')</text>';
-          svg += '<rect x="410" y="10" width="400" height="200" rx="10" fill="none" stroke="' + colIot + '" stroke-width="1.5" stroke-dasharray="6 3"/>';
-          svg += '<text x="424" y="30" fill="' + colIot + '" font-size="11" font-weight="700">◆ SMART HOME IoT ZONE (' + iot.length + ')</text>';
-          svg += '<line x1="390" y1="110" x2="410" y2="110" stroke="' + colCrit + '" stroke-width="3" stroke-dasharray="4 2"/>';
-          function draw(arr, sx, bw, isIot) {
-            const cols = Math.max(1, Math.min(3, arr.length));
-            arr.slice(0, 9).forEach(function (n, i) {
-              const c = i % cols, r = Math.floor(i / cols);
-              const cx = sx + (c + 0.5) * (bw / cols), cy = 74 + r * 64;
+          const tv = state.topoView || { zoom: 1, panX: 0, panY: 0 };
+          let svg = '<svg id="topo-svg" viewBox="0 0 680 340" width="100%" height="300" style="display:block;cursor:grab;">';
+          svg += '<g id="topo-viewport" transform="translate(' + tv.panX + ',' + tv.panY + ') scale(' + tv.zoom + ')">';
+          svg += '<rect x="10" y="10" width="315" height="320" rx="12" fill="none" stroke="' + colBlue + '" stroke-width="2"/>';
+          svg += '<text x="24" y="34" fill="' + colBlue + '" font-size="13" font-weight="800">■ CORE ZONE (' + core.length + ')</text>';
+          svg += '<rect x="355" y="10" width="315" height="320" rx="12" fill="none" stroke="' + colIot + '" stroke-width="2" stroke-dasharray="6 3"/>';
+          svg += '<text x="369" y="34" fill="' + colIot + '" font-size="13" font-weight="800">◆ SEGMENTED ZONE (' + iot.length + ')</text>';
+          svg += '<line x1="325" y1="170" x2="355" y2="170" stroke="' + colCrit + '" stroke-width="3" stroke-dasharray="4 2"/>';
+          function draw(arr, sx, isIot) {
+            arr.slice(0, 12).forEach(function (n, i) {
+              const col = i % 2, row = Math.floor(i / 2);
+              const defX = sx + 82 + col * 148, defY = 82 + row * 78;
+              const pos = state.nodePositions[n.ip] || { x: defX, y: defY };
+              state.nodePositions[n.ip] = pos;
               const st = n.score >= 56 ? colCrit : (isIot ? colIot : colBlue);
-              const dash = isIot ? ' stroke-dasharray="4 2"' : '';
-              const fl = n.ip === state.selectedHostIp ? (isDark ? 'rgba(86,180,233,0.22)' : 'rgba(0,114,178,0.12)') : svgBg;
-              svg += '<g class="topo-node" data-ip="' + esc(n.ip) + '" style="cursor:pointer;"><rect x="' + (cx - 56) + '" y="' + (cy - 21) + '" width="112" height="42" rx="8" fill="' + fl + '" stroke="' + st + '" stroke-width="2"' + dash + '/><text x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle" fill="' + svgText + '" font-size="10" font-family="monospace" font-weight="700">' + esc(n.ip) + '</text><text x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle" fill="' + svgSub + '" font-size="9">Risk ' + n.score + ' · ' + n.ports.length + 'p</text></g>';
+              const dash = isIot ? ' stroke-dasharray="5 3"' : '';
+              const fl = n.ip === state.selectedHostIp ? (isDark ? 'rgba(86,180,233,0.26)' : 'rgba(0,114,178,0.14)') : svgBg;
+              svg += '<g class="topo-node" data-ip="' + esc(n.ip) + '" transform="translate(' + pos.x + ',' + pos.y + ')" style="cursor:move;">' +
+                '<rect x="-68" y="-28" width="136" height="56" rx="10" fill="' + fl + '" stroke="' + st + '" stroke-width="2.2"' + dash + '/>' +
+                '<text x="0" y="-4" text-anchor="middle" fill="' + svgText + '" font-size="12.5" font-family="monospace" font-weight="700">' + esc(n.ip) + '</text>' +
+                '<text x="0" y="15" text-anchor="middle" fill="' + svgSub + '" font-size="11">Risk ' + n.score + ' · ' + n.ports.length + ' port(s)</text>' +
+                '</g>';
             });
           }
-          draw(core, 16, 368, false);
-          draw(iot, 416, 388, true);
-          svg += '</svg>';
+          draw(core, 16, false);
+          draw(iot, 361, true);
+          svg += '</g></svg>';
           topo.innerHTML = svg;
         }
 
         document.getElementById('net-tbody').innerHTML = list.length ? list.map(function (h, i) {
           const bar = h.score >= 72 ? 'var(--crit)' : h.score >= 56 ? 'var(--high)' : h.score >= 40 ? 'var(--med)' : 'var(--safe)';
-          const tag = h.isIot ? '<span class="badge badge-iot">◆ IoT</span>' : '';
+          const tag = h.isIot ? '<span class="badge badge-iot">◆ Segmented</span>' : '';
           return '<div class="result-card ' + (h.ip === state.selectedHostIp ? 'selected-row' : '') + '" data-host-ip="' + esc(h.ip) + '" style="cursor:pointer;">' +
             '<div class="rc-top"><div class="btn-group" style="gap:6px;"><strong>#' + (i + 1) + '</strong><strong class="mono">' + esc(h.ip) + '</strong>' + tag + '</div>' + sevBadge(h.priority) + '</div>' +
             '<div class="rc-meta" style="margin-bottom:4px;">' + esc(h.hostname || h.os) + ' · ' + h.ports.length + ' open port(s) · Risk ' + h.score + '/100</div>' +
@@ -2033,7 +2032,7 @@
         const host = state.hosts.find(function (h) { return h.ip === state.selectedHostIp; });
         const insp = document.getElementById('net-inspector');
         if (!host) {
-          insp.innerHTML = '<div class="empty-state">Tap a device to inspect open ports and IoT protocols.</div>';
+          insp.innerHTML = '<div class="empty-state">Tap a device to inspect open ports and services.</div>';
         } else {
           const pills = host.ports.map(function (p) {
             return '<span class="port-pill ' + (p.isIot ? 'iot' : p.isRisky ? 'risky' : '') + '">' + p.port + '/' + esc(p.service) + (p.iotLabel ? ' [' + esc(p.iotLabel) + ']' : '') + '</span>';
@@ -2092,19 +2091,9 @@
               return '<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:0.79rem;">' + sevBadge(f.severity) + ' <strong>' + esc(f.title) + '</strong><div class="mono" style="color:var(--text-secondary);margin-top:2px;">' + esc(f.location) + ' — ' + esc(f.evidence) + '</div></div>';
             }).join('') + '</div>' : '';
         }
-        document.getElementById('posture-list').innerHTML = POSTURE_CONTROLS.map(function (c) {
-          const chk = state.postureChecked[c.id] ? 'checked' : '';
-          return '<div class="check-item"><label class="checkbox-label" style="align-items:flex-start;"><input type="checkbox" class="posture-chk" data-cid="' + c.id + '" ' + chk + '><div><div class="check-item-title">' + esc(c.title) + '</div><div class="check-item-desc">' + esc(c.domain) + ' · ' + esc(c.desc) + '</div></div></label>' + sevBadge(c.severity) + '</div>';
-        }).join('');
-        const domains = {};
-        POSTURE_CONTROLS.forEach(function (c) {
-          if (!domains[c.domain]) domains[c.domain] = { tot: 0, ok: 0 };
-          domains[c.domain].tot++; if (state.postureChecked[c.id]) domains[c.domain].ok++;
-        });
-        document.getElementById('posture-domains').innerHTML = Object.keys(domains).map(function (d) {
-          const p = Math.round((domains[d].ok / domains[d].tot) * 100);
-          return '<div style="margin-bottom:11px;"><div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;"><strong>' + esc(d) + '</strong><span>' + domains[d].ok + '/' + domains[d].tot + ' (' + p + '%)</span></div><div class="score-bar-bg"><div class="score-bar-fill" style="width:' + p + '%;background:' + (p === 100 ? 'var(--safe)' : 'var(--accent)') + '"></div></div></div>';
-        }).join('');
+        if (stigBox && !state.stigFindings.length) {
+          stigBox.innerHTML = '<div class="empty-state" style="padding:14px;">No STIG / XCCDF files imported yet.</div>';
+        }
       }
 
       function renderAttackMatrix() {
@@ -2432,7 +2421,7 @@
       document.getElementById('btn-cancel-example').addEventListener('click', function () { mExample.classList.remove('open'); });
       document.getElementById('btn-confirm-example').addEventListener('click', function () {
         mExample.classList.remove('open');
-        state.cases = []; state.vaultFindings = []; state.codeFindings = []; state.hosts = []; state.selectedHostIp = null; state.ghostFiles = []; state.pktAlerts = []; state.pktTalkers = []; state.iocItems = []; state.mlFindings = []; state.stigFindings = []; state.postureChecked = {}; state.attackCoverage = {};
+        state.cases = []; state.vaultFindings = []; state.codeFindings = []; state.hosts = []; state.selectedHostIp = null; state.ghostFiles = []; state.pktAlerts = []; state.pktTalkers = []; state.iocItems = []; state.mlFindings = []; state.stigFindings = []; state.postureChecked = {}; state.attackCoverage = {}; state.nodePositions = {}; state.topoView = { zoom: 1, panX: 0, panY: 0 };
         runExampleDrill();
       });
       document.getElementById('btn-export-pdf').addEventListener('click', exportPdfReport);
@@ -2478,7 +2467,7 @@
         for (const f of Array.from(e.target.files || [])) { try { all = all.concat(parseNmapXml(await f.text())); } catch (err) {} }
         if (!all.length) { toast('No valid Nmap XML hosts found.', 'error'); return; }
         state.hosts = rankHosts(all); state.selectedHostIp = state.hosts[0].ip;
-        saveState(); renderAll(); toast('Mapped ' + state.hosts.length + ' Home IoT devices from Nmap XML.', 'success');
+        saveState(); renderAll(); toast('Mapped ' + state.hosts.length + ' devices from Nmap XML.', 'success');
         e.target.value = '';
       });
       document.getElementById('btn-net-pcap').addEventListener('click', function () { document.getElementById('input-net-pcap').click(); });
@@ -2498,14 +2487,144 @@
         const tr = e.target.closest('[data-host-ip]'); if (!tr) return;
         state.selectedHostIp = tr.getAttribute('data-host-ip'); renderNetSonar();
       });
-      document.getElementById('net-topo-container').addEventListener('click', function (e) {
-        const g = e.target.closest('.topo-node'); if (!g) return;
-        state.selectedHostIp = g.getAttribute('data-ip'); renderNetSonar();
+      // Interactive Topology Zoom, Pan & Draggable Device Boxes
+      document.getElementById('btn-topo-zoom-in').addEventListener('click', function () {
+        state.topoView.zoom = Math.min(2.6, Math.round((state.topoView.zoom + 0.25) * 100) / 100);
+        renderNetSonar();
       });
+      document.getElementById('btn-topo-zoom-out').addEventListener('click', function () {
+        state.topoView.zoom = Math.max(0.6, Math.round((state.topoView.zoom - 0.25) * 100) / 100);
+        renderNetSonar();
+      });
+      document.getElementById('btn-topo-reset').addEventListener('click', function () {
+        state.topoView = { zoom: 1, panX: 0, panY: 0 };
+        state.nodePositions = {};
+        saveState(); renderNetSonar();
+      });
+      (function () {
+        const box = document.getElementById('net-topo-container');
+        const activePointers = new Map();
+        let dragMode = null, dragIp = null, startX = 0, startY = 0, origX = 0, origY = 0, moved = false;
+        let pinchStartDist = 0, pinchStartZoom = 1, pinchStartPanX = 0, pinchStartPanY = 0, pinchAnchorSvgX = 0, pinchAnchorSvgY = 0;
+
+        function svgMetrics() {
+          const svg = document.getElementById('topo-svg');
+          if (!svg) return { rect: { left: 0, top: 0, width: 680, height: 340 }, scaleX: 1, scaleY: 1 };
+          const r = svg.getBoundingClientRect();
+          const scaleX = r.width ? (680 / r.width) : 1;
+          const scaleY = r.height ? (340 / r.height) : scaleX;
+          return { rect: r, scaleX: scaleX, scaleY: scaleY };
+        }
+        function applyViewport() {
+          const vp = document.getElementById('topo-viewport');
+          if (vp) vp.setAttribute('transform', 'translate(' + state.topoView.panX + ',' + state.topoView.panY + ') scale(' + state.topoView.zoom + ')');
+        }
+        function startPinch() {
+          const pts = Array.from(activePointers.values());
+          if (pts.length < 2) return;
+          const m = svgMetrics();
+          const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
+          pinchStartDist = Math.hypot(dx, dy) || 1;
+          pinchStartZoom = state.topoView.zoom || 1;
+          pinchStartPanX = state.topoView.panX || 0;
+          pinchStartPanY = state.topoView.panY || 0;
+          const midClientX = (pts[0].x + pts[1].x) / 2;
+          const midClientY = (pts[0].y + pts[1].y) / 2;
+          const midSvgX = (midClientX - m.rect.left) * m.scaleX;
+          const midSvgY = (midClientY - m.rect.top) * m.scaleY;
+          pinchAnchorSvgX = (midSvgX - pinchStartPanX) / pinchStartZoom;
+          pinchAnchorSvgY = (midSvgY - pinchStartPanY) / pinchStartZoom;
+          dragMode = 'pinch';
+          dragIp = null;
+          moved = true;
+        }
+        box.addEventListener('pointerdown', function (e) {
+          if (!e.target.closest('#topo-svg')) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (box.setPointerCapture) { try { box.setPointerCapture(e.pointerId); } catch (err) {} }
+          if (activePointers.size === 2) {
+            startPinch();
+            return;
+          }
+          if (activePointers.size > 2) return;
+          const node = e.target.closest('.topo-node');
+          startX = e.clientX; startY = e.clientY; moved = false;
+          if (node) {
+            dragMode = 'node'; dragIp = node.getAttribute('data-ip');
+            const p = state.nodePositions[dragIp] || { x: 100, y: 100 };
+            origX = p.x; origY = p.y;
+          } else {
+            dragMode = 'pan'; origX = state.topoView.panX; origY = state.topoView.panY;
+          }
+        });
+        box.addEventListener('pointermove', function (e) {
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          const m = svgMetrics();
+          if (dragMode === 'pinch' && activePointers.size >= 2) {
+            const pts = Array.from(activePointers.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+            const newZoom = Math.min(3.0, Math.max(0.5, Math.round(pinchStartZoom * (dist / pinchStartDist) * 100) / 100));
+            const midClientX = (pts[0].x + pts[1].x) / 2;
+            const midClientY = (pts[0].y + pts[1].y) / 2;
+            const midSvgX = (midClientX - m.rect.left) * m.scaleX;
+            const midSvgY = (midClientY - m.rect.top) * m.scaleY;
+            state.topoView.zoom = newZoom;
+            state.topoView.panX = Math.round(midSvgX - pinchAnchorSvgX * newZoom);
+            state.topoView.panY = Math.round(midSvgY - pinchAnchorSvgY * newZoom);
+            applyViewport();
+            return;
+          }
+          if (!dragMode || dragMode === 'pinch') return;
+          const dx = (e.clientX - startX) * m.scaleX, dy = (e.clientY - startY) * m.scaleY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          if (dragMode === 'node' && dragIp) {
+            const z = state.topoView.zoom || 1;
+            const nx = Math.round(origX + dx / z), ny = Math.round(origY + dy / z);
+            state.nodePositions[dragIp] = { x: nx, y: ny };
+            const g = box.querySelector('.topo-node[data-ip="' + dragIp + '"]');
+            if (g) g.setAttribute('transform', 'translate(' + nx + ',' + ny + ')');
+          } else if (dragMode === 'pan') {
+            state.topoView.panX = Math.round(origX + dx);
+            state.topoView.panY = Math.round(origY + dy);
+            applyViewport();
+          }
+        });
+        function endPointer(e) {
+          activePointers.delete(e.pointerId);
+          if (dragMode === 'pinch') {
+            if (activePointers.size < 2) { dragMode = null; dragIp = null; }
+            return;
+          }
+          if (dragMode === 'node' && dragIp) {
+            if (!moved) { state.selectedHostIp = dragIp; renderNetSonar(); }
+            else { saveState(); }
+          }
+          if (activePointers.size === 0) { dragMode = null; dragIp = null; }
+        }
+        box.addEventListener('pointerup', endPointer);
+        box.addEventListener('pointercancel', endPointer);
+        box.addEventListener('wheel', function (e) {
+          if (!e.target.closest('#topo-svg')) return;
+          e.preventDefault();
+          const m = svgMetrics();
+          const curZ = state.topoView.zoom || 1;
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          const newZ = Math.min(3.0, Math.max(0.5, Math.round(curZ * factor * 100) / 100));
+          const svgX = (e.clientX - m.rect.left) * m.scaleX;
+          const svgY = (e.clientY - m.rect.top) * m.scaleY;
+          const anchorX = (svgX - state.topoView.panX) / curZ;
+          const anchorY = (svgY - state.topoView.panY) / curZ;
+          state.topoView.zoom = newZ;
+          state.topoView.panX = Math.round(svgX - anchorX * newZ);
+          state.topoView.panY = Math.round(svgY - anchorY * newZ);
+          applyViewport();
+        }, { passive: false });
+      })();
       document.getElementById('net-inspector').addEventListener('click', function (e) {
         const b = e.target.closest('#btn-net-log-host'); if (!b) return;
         const h = state.hosts.find(function (x) { return x.ip === b.getAttribute('data-ip'); }); if (!h) return;
-        const ok = addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-device', title: (h.isIot ? 'Home IoT Exposure' : 'Home Device Exposure') + ' (' + h.score + '/100)', severity: h.priority, location: h.ip + (h.hostname ? ' (' + h.hostname + ')' : ''), evidence: 'Open ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Isolate on IoT VLAN, disable Telnet/UPnP, and update firmware.', status: 'Open', ts: new Date().toISOString() });
+        const ok = addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-device', title: 'Network Device Exposure (' + h.score + '/100)', severity: h.priority, location: h.ip + (h.hostname ? ' (' + h.hostname + ')' : ''), evidence: 'Open ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Isolate on IoT VLAN, disable Telnet/UPnP, and update firmware.', status: 'Open', ts: new Date().toISOString() });
         saveState(); renderAll(); toast(ok ? 'Sent ' + h.ip + ' to CaseBook.' : 'Already in CaseBook.', ok ? 'success' : 'warn');
       });
       document.getElementById('btn-net-promote').addEventListener('click', function () {
@@ -2513,7 +2632,7 @@
         if (!top.length) { toast('No high-risk devices to send yet.', 'warn'); return; }
         let n = 0;
         top.forEach(function (h) {
-          if (addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-risk', title: 'High-Risk Home Device (' + h.score + '/100)', severity: h.priority, location: h.ip, evidence: 'Ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Move to segmented IoT network and close legacy ports.', status: 'Open', ts: new Date().toISOString() })) n++;
+          if (addCase({ id: uid(), module: 'NetSonar', ruleId: 'iot-risk', title: 'High-Risk Network Device (' + h.score + '/100)', severity: h.priority, location: h.ip, evidence: 'Ports: ' + h.ports.map(function (p) { return p.port + '/' + p.service; }).join(', '), entropy: 0, remediation: 'Move to a segmented VLAN and close legacy ports.', status: 'Open', ts: new Date().toISOString() })) n++;
         });
         saveState(); renderAll(); toast('Sent ' + n + ' risky devices to CaseBook.', 'success');
       });
@@ -2522,7 +2641,11 @@
       document.getElementById('btn-code-files').addEventListener('click', function () { document.getElementById('input-code-files').click(); });
       document.getElementById('input-code-files').addEventListener('change', async function (e) {
         state.codeQueue = await readFiles(e.target.files, 150);
-        document.getElementById('code-queue-status').textContent = state.codeQueue.length + ' file(s) queued.';
+        document.getElementById('code-queue-status').textContent = state.codeQueue.length + ' file(s) audited.';
+        e.target.value = '';
+        if (state.codeQueue.length) {
+          runCodeShield();
+        }
       });
       document.getElementById('btn-code-run').addEventListener('click', function () { runCodeShield(); });
       document.getElementById('btn-code-send').addEventListener('click', function () {
@@ -2581,7 +2704,7 @@
       });
       document.getElementById('btn-ioc-run').addEventListener('click', function () {
         const txt = document.getElementById('ioc-paste').value.trim();
-        if (!txt) { toast('Paste text or upload a log first.', 'warn'); return; }
+        if (!txt) { toast('Paste text or pick a file first.', 'warn'); return; }
         state.iocItems = extractIocs(txt, document.getElementById('opt-defang').checked);
         saveState(); renderAll(); toast('Extracted ' + state.iocItems.length + ' IOCs.', 'success');
       });
@@ -2675,21 +2798,29 @@
         saveState(); renderAll(); toast('Sent ' + n + ' traffic alerts to CaseBook.', 'success');
       });
 
-      // ShieldGrid
-      document.getElementById('posture-list').addEventListener('change', function (e) {
-        if (!e.target.classList.contains('posture-chk')) return;
-        state.postureChecked[e.target.getAttribute('data-cid')] = e.target.checked;
-        saveState(); renderBridge(); renderPosture();
-      });
+      // ShieldGrid (STIG-only promote + ATT&CK Matrix promote)
       document.getElementById('btn-posture-promote').addEventListener('click', function () {
-        const gaps = POSTURE_CONTROLS.filter(function (c) { return !state.postureChecked[c.id]; });
-        if (!gaps.length) { toast('All 12 controls verified!', 'success'); return; }
+        if (!state.stigFindings.length) { toast('No imported STIG/XCCDF findings to send yet.', 'warn'); return; }
         let n = 0;
         state.stigFindings.forEach(function (sf) { if (addCase(sf)) n++; });
-        gaps.forEach(function (g) {
-          if (addCase({ id: uid(), module: 'ShieldGrid', ruleId: g.id, title: 'Unverified Control: ' + g.title, severity: g.severity, location: g.domain, evidence: g.desc, entropy: 0, remediation: 'Implement and verify control in ShieldGrid.', status: 'Open', ts: new Date().toISOString() })) n++;
+        saveState(); renderAll(); toast('Sent ' + n + ' STIG/XCCDF finding(s) to CaseBook.', 'success');
+      });
+      document.getElementById('btn-attack-send').addEventListener('click', function () {
+        const mapped = [];
+        ATTACK_MATRIX.forEach(function (col) {
+          col.items.forEach(function (t) {
+            const st = state.attackCoverage[t.id];
+            if (st && st !== 'none') mapped.push({ tactic: col.tactic, id: t.id, name: t.name, status: st });
+          });
         });
-        saveState(); renderAll(); toast('Sent ' + n + ' control gaps to CaseBook.', 'warn');
+        if (!mapped.length) { toast('Tap at least one ATT&CK technique tile before sending to CaseBook.', 'warn'); return; }
+        let n = 0;
+        mapped.forEach(function (m) {
+          const sev = m.status === 'gap' ? 'High' : m.status === 'partial' ? 'Medium' : 'Info';
+          const label = m.status === 'gap' ? 'Gap' : m.status === 'partial' ? 'Partial Coverage' : 'Covered';
+          if (addCase({ id: uid(), module: 'ShieldGrid', ruleId: m.id, title: 'ATT&CK ' + m.id + ': ' + m.name + ' (' + label + ')', severity: sev, location: m.tactic, evidence: 'Defense status marked as ' + label + ' in ATT&CK Coverage Matrix', entropy: 0, remediation: m.status === 'covered' ? 'Maintain current detection & prevention.' : 'Add defensive controls and monitoring for ' + m.id + '.', status: m.status === 'covered' ? 'Mitigated' : 'Open', ts: new Date().toISOString() })) n++;
+        });
+        saveState(); renderAll(); toast('Sent ' + n + ' ATT&CK technique(s) to CaseBook.', 'success');
       });
       document.getElementById('btn-stig-import').addEventListener('click', function () { document.getElementById('input-stig-file').click(); });
       document.getElementById('input-stig-file').addEventListener('change', async function (e) {
@@ -2722,7 +2853,7 @@
         const t = e.target.closest('.att-tile'); if (!t) return;
         const id = t.getAttribute('data-tid'), ord = ['none', 'covered', 'partial', 'gap'];
         state.attackCoverage[id] = ord[(ord.indexOf(state.attackCoverage[id] || 'none') + 1) % ord.length];
-        saveState(); renderAttackMatrix();
+        saveState(); renderBridge(); renderAttackMatrix();
       });
 
 
@@ -2755,7 +2886,7 @@
           generatedAt: new Date().toISOString(),
           cases: state.cases,
           hosts: state.hosts,
-          postureControls: POSTURE_CONTROLS.map(function (c) { return { id: c.id, domain: c.domain, title: c.title, verified: !!state.postureChecked[c.id] }; }),
+          stigFindings: state.stigFindings,
           attackCoverageMatrix: {
             name: 'CobaltVane Coverage',
             versions: { attack: '15', navigator: '5.1', layer: '4.5' },
@@ -2764,7 +2895,7 @@
           }
         };
         downloadFile('cobaltvane-full-report.json', JSON.stringify(unified, null, 2), 'application/json');
-        toast('Exported unified JSON (Findings, IoT Devices, Posture & ATT&CK Matrix).', 'success');
+        toast('Exported unified JSON (Findings, Devices, STIG & ATT&CK Matrix).', 'success');
       });
       document.getElementById('btn-exp-csv').addEventListener('click', function () {
         const hdr = ['Severity', 'Module', 'Title', 'Location', 'Status', 'Evidence', 'Remediation'];
@@ -2787,7 +2918,7 @@
       document.getElementById('btn-open-reset').addEventListener('click', function () { mReset.classList.add('open'); });
       document.getElementById('btn-cancel-reset').addEventListener('click', function () { mReset.classList.remove('open'); });
       document.getElementById('btn-confirm-reset').addEventListener('click', function () {
-        state.cases = []; state.vaultFindings = []; state.codeFindings = []; state.hosts = []; state.selectedHostIp = null; state.ghostFiles = []; state.iocItems = []; state.mlFindings = []; state.stigFindings = []; state.pktAlerts = []; state.pktTalkers = []; state.postureChecked = {}; state.attackCoverage = {};
+        state.cases = []; state.vaultFindings = []; state.codeFindings = []; state.hosts = []; state.selectedHostIp = null; state.ghostFiles = []; state.iocItems = []; state.mlFindings = []; state.stigFindings = []; state.pktAlerts = []; state.pktTalkers = []; state.postureChecked = {}; state.attackCoverage = {}; state.nodePositions = {}; state.topoView = { zoom: 1, panX: 0, panY: 0 };
         document.getElementById('vault-paste').value = ''; document.getElementById('code-paste').value = '';
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         mReset.classList.remove('open'); renderAll(); toast('CobaltVane reset.', 'success');
