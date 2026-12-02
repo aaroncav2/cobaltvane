@@ -23,16 +23,23 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Inject AdMob Ad Unit IDs (uses Google test IDs if secrets not set)
+      - name: Inject AdMob Ad Unit IDs (falls back to Google test IDs if unset)
         env:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
         run: |
-          if [ -n "$ADMOB_BANNER_ID" ] && [ -n "$ADMOB_INTERSTITIAL_ID" ]; then
-            sed -i "s|__ADMOB_BANNER_ID__|$ADMOB_BANNER_ID|g" www/index.html
-            sed -i "s|__ADMOB_INTERSTITIAL_ID__|$ADMOB_INTERSTITIAL_ID|g" www/index.html
-            sed -i "s|__ADMOB_IS_TESTING__|false|g" www/index.html
-          fi
+          python3 - << 'PY'
+          import os
+          p = "www/index.html"
+          s = open(p, "r", encoding="utf-8").read()
+          b = os.environ.get("ADMOB_BANNER_ID", "").strip()
+          i = os.environ.get("ADMOB_INTERSTITIAL_ID", "").strip()
+          if b and i:
+              s = s.replace("__ADMOB_BANNER_ID__", b)
+              s = s.replace("__ADMOB_INTERSTITIAL_ID__", i)
+              s = s.replace("__ADMOB_IS_TESTING__", "false")
+          open(p, "w", encoding="utf-8").write(s)
+          PY
 
       - name: Install dependencies & sync Capacitor Android
         run: |
@@ -46,14 +53,19 @@ jobs:
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
-          APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
           sed -i 's/minSdkVersion = .*/minSdkVersion = 24/' android/variables.gradle
           sed -i 's/compileSdkVersion = .*/compileSdkVersion = 36/' android/variables.gradle
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 36/' android/variables.gradle
-          if ! grep -q "com.google.android.gms.ads.APPLICATION_ID" android/app/src/main/AndroidManifest.xml; then
-            sed -i "s|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="$APP_ID"/>
-    </application>|" android/app/src/main/AndroidManifest.xml
-          fi
+          python3 - << 'PY'
+          import os
+          app_id = os.environ.get("ADMOB_APP_ID", "").strip() or "ca-app-pub-3940256099942544~3347511713"
+          m_path = "android/app/src/main/AndroidManifest.xml"
+          s = open(m_path, "r", encoding="utf-8").read()
+          if "com.google.android.gms.ads.APPLICATION_ID" not in s:
+              meta = f'        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>\n    </application>'
+              s = s.replace("</application>", meta, 1)
+              open(m_path, "w", encoding="utf-8").write(s)
+          PY
           cp -r store-assets/android-icons/mipmap-* android/app/src/main/res/
           chmod +x android/gradlew
 
@@ -67,8 +79,8 @@ jobs:
           name: CobaltVane-Debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Build & Sign Release AAB (when keystore secrets are set)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      - name: Build & Sign Release AAB
+        id: sign_aab
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -76,16 +88,21 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         working-directory: android
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > upload-keystore.jks
-          ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file="$PWD/upload-keystore.jks" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-          rm -f upload-keystore.jks
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > upload-keystore.jks
+            ./gradlew bundleRelease \
+              -Pandroid.injected.signing.store.file="$PWD/upload-keystore.jks" \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            rm -f upload-keystore.jks
+            echo "has_aab=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_aab=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Upload CobaltVane-AAB
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: steps.sign_aab.outputs.has_aab == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: CobaltVane-AAB
